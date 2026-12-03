@@ -1082,84 +1082,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     34 · DASHBOARD: VISÃO GERAL
-     ===================================================== -->
-<section class="slide bg-grid s-dash" data-title="Dashboard">
-  <style>
-    .s-dash .b { position:absolute; right:110px; top:175px; width:1180px; }
-    .s-dash .txt { position:absolute; left:110px; top:86px; width:500px; }
-    .s-dash .txt h2 { font-size:72px; }
-    .s-dash .pts { margin-top:40px; display:flex; flex-direction:column; gap:22px; }
-    .s-dash .pt { display:flex; gap:18px; align-items:flex-start; }
-    .s-dash .pt .num-badge { width:50px; height:50px; font-size:24px; }
-    .s-dash .pt p { font:500 26px/1.35 var(--font-body); color:var(--ink-2); }
-    .s-dash .pt b { color:var(--ink); }
-    .s-dash .mk { position:absolute; width:56px; height:56px; font-size:26px; box-shadow:0 0 0 6px rgba(255,255,255,.85); }
-  </style>
-  <div class="txt">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard</div>
-    <h2 class="reveal d1">O gestor sabe <span class="g">onde ir agora</span>.</h2>
-    <div class="pts">
-      <div class="pt reveal d2"><span class="num-badge">1</span><p><b>Ação agora:</b> pontos para coletar, já na ordem da rota.</p></div>
-      <div class="pt reveal d3"><span class="num-badge">2</span><p><b>Próximas 6 h</b>, sensores sem leitura e coletas do dia.</p></div>
-      <div class="pt reveal d4"><span class="num-badge">3</span><p><b>Todos os compartimentos</b> com nível, situação e previsão.</p></div>
-    </div>
-  </div>
-  <div class="b reveal right d2"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>smartcoleta · dashboard</span></div><img src="assets/dash-geral.jpg" alt="Dashboard: visão geral das lixeiras"></div>
-    <span class="num-badge mk reveal zoom d3" style="left:200px; top:110px">1</span>
-    <span class="num-badge mk reveal zoom d4" style="right:20px; top:110px">2</span>
-    <span class="num-badge mk reveal zoom d5" style="left:200px; top:450px">3</span>
-  </div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     35 · DASHBOARD: VISÃO DO PONTO
-     ===================================================== -->
-<section class="slide bg-grid s-dash" data-title="Visão do ponto">
-  <div class="txt">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Visão do ponto</div>
-    <h2 class="reveal d1">Cada ponto com o seu <span class="g">histórico</span>.</h2>
-    <div class="pts">
-      <div class="pt reveal d2"><span class="num-badge">1</span><p><b>Programar coleta:</b> nível de cada compartimento contra os limites.</p></div>
-      <div class="pt reveal d3"><span class="num-badge">2</span><p><b>Última coleta</b> e o nível de cada compartimento naquela hora.</p></div>
-      <div class="pt reveal d4"><span class="num-badge">3</span><p><b>Últimas 24 h</b> em Chart.js e as leituras recentes.</p></div>
-    </div>
-  </div>
-  <div class="b reveal right d2"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>smartcoleta · ponto 3</span></div><img src="assets/dash-ponto.jpg" alt="Dashboard: visão de um ponto de coleta"></div>
-    <span class="num-badge mk reveal zoom d3" style="left:200px; top:150px">1</span>
-    <span class="num-badge mk reveal zoom d4" style="right:20px; top:150px">2</span>
-    <span class="num-badge mk reveal zoom d5" style="left:200px; top:470px">3</span>
-  </div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     36 · DASHBOARD NO CELULAR
-     ===================================================== -->
-<section class="slide bg-white s-phone" data-title="Celular">
-  <style>
-    .s-phone .phone { position:absolute; right:300px; top:70px; width:420px; height:900px; border-radius:56px; background:#0d1d14; padding:16px; box-shadow:0 40px 80px rgba(0,71,42,.25); }
-    .s-phone .screen { width:100%; height:100%; border-radius:42px; overflow:hidden; background:#fff; }
-    .s-phone .screen img { width:100%; display:block; transform:translateY(0); transition:transform 7s ease-in-out 1s; }
-    .slide.visible.s-phone .screen img { transform:translateY(-52%); }
-    .s-phone .txt { position:absolute; left:110px; top:86px; width:900px; }
-    .s-phone .blk { position:absolute; right:110px; top:330px; width:800px; height:750px; background:var(--g); }
-    .s-phone .foot .pg { color:#fff; }
-  </style>
-  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="blk wipe"></div>
-  <div class="txt">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard no celular</div>
-    <h2 class="reveal d1">O fiscal acompanha<br>da <span class="g">rua</span>.</h2>
-    <p class="lead reveal d2" style="width:760px">Mesma informação, em uma coluna. A lista mais urgente vem primeiro.</p>
-  </div>
-  <div class="phone reveal d2"><div class="screen"><img src="assets/dash-celular.jpg" alt="Dashboard no celular"></div></div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     37 · MODELAGEM DO BANCO (DER v4.2)
+     34 · MODELAGEM DO BANCO (DER v4.2)
      ===================================================== -->
 <section class="slide bg-white s-der" data-title="Modelagem">
   <style>
@@ -1177,7 +1100,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     38 · DER EM DESTAQUE: coleta × compartimento
+     35 · DER EM DESTAQUE: coleta × compartimento
      ===================================================== -->
 <section class="slide bg-grid s-zoom s-derz" data-title="Coleta e compartimento">
   <div class="cap">
@@ -1190,7 +1113,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     39 · SERVIDOR NA MÁQUINA VIRTUAL
+     36 · SERVIDOR NA MÁQUINA VIRTUAL
      ===================================================== -->
 <section class="slide bg-grid s-vm" data-title="Máquina virtual">
   <style>
@@ -1217,7 +1140,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     40 · PRÓXIMOS PASSOS
+     37 · PRÓXIMOS PASSOS
      ===================================================== -->
 <section class="slide bg-grid s-next" data-title="Próximos passos">
   <style>
@@ -1244,7 +1167,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     41 · OBRIGADO
+     38 · OBRIGADO
      ===================================================== -->
 <section class="slide bg-green s-end" data-title="Obrigado">
   <style>
