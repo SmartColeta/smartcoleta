@@ -1071,7 +1071,34 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     34 · DER EM DESTAQUE: coleta × compartimento
+     34 · O QUE CADA TABELA GARANTE (benefício para a prefeitura)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-tabs" data-title="Benefício das tabelas">
+  <style>
+    .s-tabs .grid { position:absolute; left:110px; right:110px; top:360px; display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+    .s-tabs .card { background:#fff; height:250px; display:flex; flex-direction:column; gap:18px; padding:30px 30px; }
+    .s-tabs .card code { align-self:flex-start; padding:8px 14px; border-radius:10px; background:var(--g-deep); color:#cfeedd; font:700 20px var(--font-mono); }
+    .s-tabs .card p { margin:0; font:500 25px/1.38 var(--font-body); color:var(--ink); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Modelagem do banco de dados</div>
+    <h2 class="reveal d1">Cada tabela garante algo <span class="g">para a prefeitura</span>.</h2>
+  </div>
+  <div class="grid">
+    <div class="card reveal d1"><code>usuario</code><p>Cada usuário pertence a uma prefeitura: ninguém vê dados de outro município.</p></div>
+    <div class="card reveal d1"><code>prefeitura</code><p>Cadastro com CNPJ, cidade e número de habitantes.</p></div>
+    <div class="card reveal d2"><code>ponto_coleta</code><p>Endereço, latitude e longitude: é isso que vira mapa.</p></div>
+    <div class="card reveal d2"><code>compartimento</code><p>Tipo de resíduo e altura, para calcular o quanto está cheio.</p></div>
+    <div class="card reveal d3"><code>parametrizacao</code><p>Define o limite de atenção e o limite crítico.</p></div>
+    <div class="card reveal d3"><code>tipo_residuo</code><p>Orgânico, sem distinção ou reciclável, com a prioridade de coleta.</p></div>
+    <div class="card reveal d4"><code>coleta</code><p>Data de cada coleta e o quanto a lixeira estava cheia: o histórico prova a economia.</p></div>
+    <div class="card reveal d4"><code>sensor · leitura</code><p>Leituras com data e hora, a matéria-prima de tudo.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     35 · DER EM DESTAQUE: coleta × compartimento
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-zoom s-derz" data-title="Coleta e compartimento">
   <div class="cap">
@@ -1084,7 +1111,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     35 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
+     36 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-rules" data-title="Regras do negócio">
   <style>
@@ -1121,7 +1148,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     36 · SERVIDOR NA MÁQUINA VIRTUAL
+     37 · SERVIDOR NA MÁQUINA VIRTUAL
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-vm" data-title="Máquina virtual">
   <style>
@@ -1148,7 +1175,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     37 · MANUAL DE INSTALAÇÃO
+     38 · MANUAL DE INSTALAÇÃO
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-manual" data-title="Manual de instalação">
   <style>
@@ -1172,7 +1199,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     38 · PRÓXIMOS PASSOS
+     39 · PRÓXIMOS PASSOS
      ===================================================== -->
 <section data-stage="W" class="slide bg-grid s-next" data-title="Próximos passos">
   <style>
@@ -1199,7 +1226,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     39 · OBRIGADO
+     40 · OBRIGADO
      ===================================================== -->
 <section data-stage="W" class="slide bg-green s-end" data-title="Obrigado">
   <style>
