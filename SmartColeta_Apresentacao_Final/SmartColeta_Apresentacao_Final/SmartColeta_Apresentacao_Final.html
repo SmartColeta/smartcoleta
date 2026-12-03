@@ -447,7 +447,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   </style>
   <div class="pad">
     <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Contexto</div>
-    <h2 class="reveal d1">O Brasil é o <span class="g">4º país</span> que mais produz lixo no mundo.</h2>
+    <h2 class="reveal d1">O Brasil está entre os <span class="g">países que mais produzem</span> lixo no mundo.</h2>
     <p class="lead reveal d2" style="width:800px">E nas cidades pequenas, a coleta ainda passa sem saber o que encontra.</p>
   </div>
   <div class="photos">
@@ -477,7 +477,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   </div>
   <img class="masc reveal d2" src="assets/mascote-pensando.png" alt="Mascote pensativo">
   <div class="band">
-    <div class="reveal d2"><b>81 mi</b><small>de toneladas de lixo produzidas por ano no Brasil</small></div>
+    <div class="reveal d2"><b>81 mi</b><small>de toneladas de resíduos geradas no Brasil em 2024</small></div>
     <div class="reveal d3"><b>45%</b><small>têm a destinação correta</small></div>
     <div class="reveal d4"><b>15%</b><small>sequer são coletados</small></div>
   </div>
@@ -521,12 +521,17 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     .s-cost .bar.hot b { color:var(--g-deep); font-weight:800; }
     .s-cost .bar span { position:absolute; bottom:-44px; left:-10px; right:-10px; text-align:center; font:500 19px var(--font-body); color:var(--mut); }
     .s-cost .unit { position:absolute; left:110px; top:370px; font:600 22px var(--font-body); color:var(--mut); }
-    .s-cost .side { position:absolute; right:110px; top:330px; width:540px; display:flex; flex-direction:column; gap:24px; }
+    .s-cost .side { position:absolute; right:110px; top:300px; width:540px; display:flex; flex-direction:column; gap:18px; }
+    .s-cost .side .card { padding:26px 30px; }
+    .s-cost .side .card p { margin-top:8px; font-size:24px; }
     .s-cost .side .card { background:#fff; }
-    .s-cost .side b.big { display:block; font:900 64px/1 var(--font-display); letter-spacing:-.045em; color:var(--g); }
+    .s-cost .side b.big { display:block; font:900 56px/1 var(--font-display); letter-spacing:-.045em; color:var(--g); }
     .s-cost .side .card.hot { background:var(--g-deep); border-color:var(--g-deep); }
     .s-cost .side .card.hot b.big { color:var(--lime); }
     .s-cost .side .card.hot p { color:#e3f3ea; }
+    .s-cost .side .card.save { background:var(--lime); border-color:var(--lime); }
+    .s-cost .side .card.save b.big { color:var(--g-deep); font-size:44px; }
+    .s-cost .side .card.save p { color:var(--g-deep); font-weight:600; }
   </style>
   <div class="pad">
     <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Custo real · estudo de caso</div>
@@ -551,6 +556,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   <div class="side">
     <div class="card reveal right d3"><b class="big">R$ 80.907,72</b><p>em combustível em 12 meses, com 2 caminhões de coleta</p></div>
     <div class="card hot reveal right d4"><b class="big">43,2%</b><p>do gasto do ano saiu só em setembro, outubro e novembro de 2024</p></div>
+    <div class="card save reveal right d5"><b class="big">R$ 4.045 a R$ 12.136</b><p>por ano a menos em combustível, com uma redução de 5% a 15%</p></div>
   </div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
