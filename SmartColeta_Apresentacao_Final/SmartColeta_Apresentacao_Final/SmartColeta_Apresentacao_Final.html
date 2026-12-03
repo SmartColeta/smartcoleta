@@ -451,29 +451,22 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     06 · O PROBLEMA EM UMA FRASE
+     06 · O PROBLEMA: GIF DA ROTA FIXA
+     O caminhão passa em todas as lixeiras, cheias ou vazias.
      ===================================================== -->
-<section class="slide bg-white s-quote" data-title="Rota fixa">
+<section class="slide bg-white s-gif" data-title="Rota fixa">
   <style>
-    .s-quote h2 { position:absolute; left:110px; top:300px; width:1150px; font-size:120px; line-height:.95; font-weight:900; letter-spacing:-.05em; }
-    .s-quote .route { position:absolute; left:110px; top:780px; display:flex; align-items:center; gap:0; }
-    .s-quote .stop { width:150px; display:flex; flex-direction:column; align-items:center; gap:12px; font:700 20px var(--font-mono); color:var(--mut); }
-    .s-quote .bin { width:64px; height:80px; border:4px solid var(--ink); border-top-width:8px; border-radius:0 0 10px 10px; position:relative; overflow:hidden; }
-    .s-quote .bin i { position:absolute; left:0; right:0; bottom:0; }
-    .s-quote .seg { width:60px; border-top:4px dashed #b9c9bf; margin-bottom:34px; }
-    .s-quote .masc { position:absolute; right:150px; bottom:130px; width:520px; }
+    .s-gif .pad { padding-top:70px; }
+    .s-gif h2 { font-size:60px; }
+    .s-gif .gif { position:absolute; left:160px; top:248px; width:1600px; height:700px; border-radius:22px; overflow:hidden;
+      border:1.5px solid var(--tint-line); box-shadow:0 30px 70px rgba(0,71,42,.14); }
+    .s-gif .gif img { display:block; width:1600px; height:700px; }
   </style>
-  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="pad"><div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>O problema</div></div>
-  <h2 class="reveal d1">Rota fixa, sem saber quanto lixo há em <span class="g">cada lixeira</span>.</h2>
-  <div class="route">
-    <div class="stop reveal d2"><div class="bin"><i style="height:12%;background:var(--lime)"></i></div>12%</div><div class="seg reveal d2"></div>
-    <div class="stop reveal d3"><div class="bin"><i style="height:96%;background:var(--crit)"></i></div>96%</div><div class="seg reveal d3"></div>
-    <div class="stop reveal d4"><div class="bin"><i style="height:20%;background:var(--lime)"></i></div>20%</div><div class="seg reveal d4"></div>
-    <div class="stop reveal d5"><div class="bin"><i style="height:81%;background:var(--warn)"></i></div>81%</div><div class="seg reveal d5"></div>
-    <div class="stop reveal d6"><div class="bin"><i style="height:8%;background:var(--lime)"></i></div>8%</div>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>O problema</div>
+    <h2 class="reveal d1">Rota fixa, sem saber quanto lixo há em <span class="g">cada lixeira</span>.</h2>
   </div>
-  <img class="masc reveal d3" src="assets/mascote-lupa.png" alt="Mascote com lupa">
+  <div class="gif reveal zoom d2"><img data-restart src="assets/problema-rota-fixa.gif" alt="Animação: o caminhão de rota fixa para nas cinco lixeiras, mas só duas estavam cheias"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
@@ -526,6 +519,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   <div class="mission reveal d6"><b>Missão</b><p>Transformar a coleta de resíduos em um processo mais inteligente, eficiente e sustentável por meio da tecnologia, auxiliando pequenos municípios na otimização de recursos.</p></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
+
 <!-- =====================================================
      09 · DIVISOR: COMO TRABALHAMOS
      ===================================================== -->
@@ -850,6 +844,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   </div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
+
 <!-- =====================================================
      21 · DIVISOR: A SOLUÇÃO
      ===================================================== -->
@@ -933,7 +928,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     25 a 31 · ZOOM NO DIAGRAMA, ETAPA POR ETAPA
+     25 · ZOOM NO DIAGRAMA, ETAPA POR ETAPA
      A região de zoom fica em data-region (x0,y0,x1,y1 no SVG 1440×700).
      ===================================================== -->
 <section class="slide bg-grid s-zoom" data-title="Etapa 1">
@@ -1251,7 +1246,6 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   <div class="names reveal d3"><span class="pill"><i></i>Davi</span><span class="pill"><i></i>Fernando</span><span class="pill"><i></i>Marcos</span><span class="pill"><i></i>Paulo</span><span class="pill"><i></i>Viviane</span><span class="pill"><i></i>Grupo 08 · 1ADSA</span></div>
   <img class="masc reveal d2" src="assets/mascote-folha.png" alt="Mascotes SmartColeta">
 </section>
-
 </main>
 </div>
 <div class="progress" id="progress"></div>
@@ -1367,6 +1361,11 @@ class SlidePresentation {
             slide.querySelectorAll('video').forEach((v) => {
                 if (on) { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
             });
+        });
+        /* GIFs marcados com data-restart recomeçam do início ao entrar no slide */
+        this.slides[this.current].querySelectorAll('img[data-restart]').forEach((img) => {
+            const src = img.getAttribute('src').split('?')[0];
+            img.setAttribute('src', `${src}?t=${Date.now()}`);
         });
         /* duplo requestAnimationFrame para reiniciar as animações de entrada */
         const active = this.slides[this.current];
