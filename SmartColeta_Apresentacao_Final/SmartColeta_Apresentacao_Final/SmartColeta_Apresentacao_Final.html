@@ -647,96 +647,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     12 · NÍVEIS DE ATENDIMENTO E SLA
-     ===================================================== -->
-<section data-stage="O" class="slide bg-grid s-levels" data-title="N1, N2 e N3">
-  <style>
-    .s-levels .lv { position:absolute; left:110px; top:350px; width:1080px; display:flex; flex-direction:column; gap:20px; }
-    .s-levels .row { display:flex; gap:26px; align-items:center; background:#fff; border:1.5px solid var(--tint-line); border-radius:18px; padding:26px 32px; }
-    .s-levels .tag { flex:none; width:110px; height:110px; border-radius:22px; display:flex; align-items:center; justify-content:center; font:900 44px var(--font-display); color:#fff; }
-    .s-levels .row h3 { font-size:34px; font-weight:800; }
-    .s-levels .row p { font-size:24px; line-height:1.35; color:var(--ink-2); margin-top:6px; }
-    .s-levels .sla { position:absolute; right:110px; top:350px; width:500px; }
-    .s-levels table { width:100%; border-collapse:collapse; margin-top:14px; }
-    .s-levels td { padding:13px 4px; border-top:1px solid var(--tint-line); font:500 24px var(--font-body); }
-    .s-levels td:last-child { text-align:right; font-weight:800; font-family:var(--font-display); font-size:28px; }
-    .s-levels .p { display:inline-block; width:58px; padding:4px 0; text-align:center; border-radius:8px; color:#fff; font:800 20px var(--font-display); margin-right:12px; }
-    .s-levels .rule { margin-top:20px; font:500 21px/1.4 var(--font-body); color:var(--ink-2); padding:18px 20px; border-radius:14px; background:#FFF6DD; border:1.5px solid #F2DC9A; }
-  </style>
-  <div class="pad">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Central de serviço</div>
-    <h2 class="reveal d1">Três níveis, <span class="g">um dono</span> do chamado.</h2>
-  </div>
-  <div class="lv">
-    <div class="row reveal d2"><div class="tag" style="background:var(--g)">N1</div><div><h3>Central de Serviços</h3><p>Registra, classifica e prioriza. Resolve pela base de conhecimento e acompanha até o fim.</p></div></div>
-    <div class="row reveal d3"><div class="tag" style="background:#2F8F86">N2</div><div><h3>Suporte técnico</h3><p>Infraestrutura (VM, MySQL, APIs) e campo (sensor, Arduino, bateria).</p></div></div>
-    <div class="row reveal d4"><div class="tag" style="background:var(--g-deep)">N3</div><div><h3>Especialistas</h3><p>Desenvolvedores, DBA e fornecedores. Corrigem e implantam por GMUD.</p></div></div>
-  </div>
-  <div class="sla card white reveal right d3">
-    <h3>SLA de resolução</h3>
-    <table>
-      <tr><td><span class="p" style="background:var(--crit)">P1</span>Crítica</td><td>1 h</td></tr>
-      <tr><td><span class="p" style="background:#E8772E">P2</span>Alta</td><td>4 h</td></tr>
-      <tr><td><span class="p" style="background:var(--warn)">P3</span>Média</td><td>24 h</td></tr>
-      <tr><td><span class="p" style="background:#2F8F86">P4</span>Baixa</td><td>48 h</td></tr>
-    </table>
-    <div class="rule"><b>Regra SmartColeta:</b> compartimento orgânico ou já crítico sobe a urgência em um nível.</div>
-  </div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     13 · FLUXO 1: INCIDENTES (esquema com raias e o Jira)
-     O SVG é gerado em src/flows.py.
-     ===================================================== -->
-<section data-stage="O" class="slide bg-white s-flow" data-steps="1" data-title="Fluxo de incidentes">
-  <style>
-    .s-flow .pad { padding-top:66px; }
-    .s-flow h2 { font-size:58px; }
-    /* Duas camadas no mesmo lugar: o fluxograma original da documentação (passo 0)
-       e o esquema resumido (passo 1). A seta para a direita troca de uma para a outra. */
-    .s-flow .scheme, .s-flow .orig { position:absolute; left:110px; top:236px; width:1700px; height:730px; border-radius:18px; overflow:hidden; border:1.5px solid var(--tint-line); background:#fff; }
-    .s-flow .scheme svg { display:block; max-width:none; max-height:none; }
-    .s-flow .orig { display:flex; align-items:center; justify-content:center; transition:opacity .8s ease, transform 1s var(--ease), filter .8s ease; }
-    .s-flow .orig img { width:100%; height:100%; object-fit:contain; }
-    .s-flow .scheme { opacity:0; transform:scale(1.06); transition:opacity .8s ease .25s, transform 1s var(--ease) .25s; pointer-events:none; }
-    .s-flow[data-step="1"] .orig { opacity:0; transform:scale(.9); filter:blur(8px); }
-    .s-flow[data-step="1"] .scheme { opacity:1; transform:none; pointer-events:auto; }
-    .s-flow .state { position:absolute; right:110px; top:58px; height:50px; }
-    .s-flow .state > * { position:absolute; right:0; top:0; white-space:nowrap; transition:opacity .5s ease; }
-    .s-flow .full-tag { display:flex; align-items:center; gap:10px; padding:10px 20px; border-radius:100px; background:#fff; border:1.5px solid var(--tint-line); font:700 21px var(--font-body); color:var(--g-deep); }
-    .s-flow .full-tag i { font-style:normal; font-weight:500; color:var(--mut); }
-    .s-flow[data-step="1"] .full-tag, .s-flow:not([data-step="1"]) .jira-tag { opacity:0; }
-    .s-flow .jira-tag { display:flex; align-items:center; gap:12px; padding:10px 20px 10px 12px;
-      border-radius:100px; background:#EEF4FF; border:1.5px solid #BFD3F5; font:700 21px var(--font-body); color:#1D4F9E; }
-    .s-flow .jira-tag img { width:30px; height:30px; }
-  </style>
-  <div class="pad">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fluxo 1 · Gerenciamento de incidentes</div>
-    <h2 class="reveal d1">Objetivo: <span class="g">devolver o serviço</span> o mais rápido possível.</h2>
-  </div>
-  <div class="state reveal d1"><div class="full-tag">Fluxo completo <i>· documentação</i></div><div class="jira-tag"><img src="assets/ic-jira.png" alt="">Chamado registrado no Jira</div></div>
-  <div class="orig reveal zoom d2"><img src="assets/fluxo-incidentes-original.jpg" alt="Fluxograma original de gerenciamento de incidentes"></div>
-  <div class="scheme"><svg class="flow-svg" viewBox="0 0 1700 730" width="1700" height="730" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif"><defs><marker id="arr-inc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33463b"/></marker></defs><rect x="0" y="0.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="0.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="87.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">Usuário</text><text x="22" y="113.25" font-size="15" font-weight="600" fill="#5d6f64">gestor ou fiscal</text><rect x="0" y="182.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="182.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="269.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N1</text><text x="22" y="295.75" font-size="15" font-weight="600" fill="#5d6f64">Central de Serviços</text><line x1="0" y1="182.5" x2="1700" y2="182.5" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="365.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="365.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="452.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N2</text><text x="22" y="478.25" font-size="15" font-weight="600" fill="#5d6f64">Suporte técnico</text><line x1="0" y1="365.0" x2="1700" y2="365.0" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="547.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="547.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="634.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N3</text><text x="22" y="660.75" font-size="15" font-weight="600" fill="#5d6f64">Especialistas</text><line x1="0" y1="547.5" x2="1700" y2="547.5" stroke="#cfe3d6" stroke-width="2"/><path d="M412.0 91.25 H553 V224.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M667.0 273.75 H690.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M922.0 273.75 H1200.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1063.0" y="261.75" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Sim</text><path d="M808 318.75 V407.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="820" y="371.0" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Não ou P1/P2</text><path d="M922.0 456.25 H945.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1177.0 456.25 H1318 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1191.0" y="444.25" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Sim</text><path d="M1063 501.25 V589.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1075" y="553.5" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Não</text><path d="M1177.0 638.75 H1200.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1318 593.75 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1318 228.75 V140.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1432.0 91.25 H1573 V224.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1446.0" y="79.25" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Sim</text><g class="fn"><rect x="184.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="404.0" cy="52.25" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="390.0" y="38.25" width="28" height="28"/><text x="200.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Abre o chamado</text><text x="200.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">no Jira ou por alerta</text></g><g class="fn"><rect x="439.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="659.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="645.0" y="220.75" width="28" height="28"/><text x="455.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Registra</text><text x="455.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">prioriza de P1 a P4</text></g><g class="fn"><rect x="694.0" y="228.75" width="228" height="90" rx="16" fill="#FFF6DD" stroke="#E8A317" stroke-width="3"/><text x="710.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">N1 resolve?</text><text x="710.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">base de conhecimento</text></g><g class="fn"><rect x="694.0" y="411.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="710.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Diagnóstico</text><text x="710.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">logs, VM, MySQL</text></g><g class="fn"><rect x="949.0" y="411.25" width="228" height="90" rx="16" fill="#FFF6DD" stroke="#E8A317" stroke-width="3"/><text x="965.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Resolve no N2?</text><text x="965.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">contorno ou reinício</text></g><g class="fn"><rect x="949.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="965.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Corrige e testa</text><text x="965.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">código e firmware</text></g><g class="fn"><rect x="1204.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><rect x="1380.0" y="580.75" width="60" height="26" rx="6" fill="#00472A"/><text x="1410.0" y="599.75" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">GMUD</text><text x="1220.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Implanta</text><text x="1220.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">com plano de volta</text></g><g class="fn"><rect x="1204.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="1424.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="1410.0" y="220.75" width="28" height="28"/><text x="1220.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Informa</text><text x="1220.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">atualiza o chamado</text></g><g class="fn"><rect x="1204.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="1220.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Confirma</text><text x="1220.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">aprova a solução</text></g><g class="fn"><rect x="1459.0" y="228.75" width="228" height="90" rx="16" fill="#02925D" stroke="#02925D" stroke-width="3"/><text x="1475.0" y="266.75" font-size="21" font-weight="800" fill="#ffffff" font-family="Archivo, sans-serif" letter-spacing="-.3">Encerra</text><text x="1475.0" y="294.75" font-size="17" font-weight="500" fill="#e3f3ea">atualiza a base</text></g></svg></div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     14 · FLUXO 2: PROBLEMAS (esquema com raias e o Jira)
-     ===================================================== -->
-<section data-stage="O" class="slide bg-white s-flow" data-steps="1" data-title="Fluxo de problemas">
-  <div class="pad">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fluxo 2 · Gerenciamento de problemas</div>
-    <h2 class="reveal d1">Objetivo: achar a <span class="g">causa raiz</span> para não voltar.</h2>
-  </div>
-  <div class="state reveal d1"><div class="full-tag">Fluxo completo <i>· documentação</i></div><div class="jira-tag"><img src="assets/ic-jira.png" alt="">Problema vinculado no Jira</div></div>
-  <div class="orig reveal zoom d2"><img src="assets/fluxo-problemas-original.jpg" alt="Fluxograma original de gerenciamento de problemas"></div>
-  <div class="scheme"><svg class="flow-svg" viewBox="0 0 1700 730" width="1700" height="730" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif"><defs><marker id="arr-prob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33463b"/></marker></defs><rect x="0" y="0.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="0.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="87.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">Usuário</text><text x="22" y="113.25" font-size="15" font-weight="600" fill="#5d6f64">gestor ou fiscal</text><rect x="0" y="182.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="182.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="269.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N1</text><text x="22" y="295.75" font-size="15" font-weight="600" fill="#5d6f64">Central de Serviços</text><line x1="0" y1="182.5" x2="1700" y2="182.5" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="365.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="365.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="452.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N2</text><text x="22" y="478.25" font-size="15" font-weight="600" fill="#5d6f64">Suporte técnico</text><line x1="0" y1="365.0" x2="1700" y2="365.0" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="547.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="547.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="634.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N3</text><text x="22" y="660.75" font-size="15" font-weight="600" fill="#5d6f64">Especialistas</text><line x1="0" y1="547.5" x2="1700" y2="547.5" stroke="#cfe3d6" stroke-width="2"/><path d="M412.0 91.25 H553 V224.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M553 318.75 V407.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M667.0 456.25 H808 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><text x="681.0" y="444.25" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">tem contorno</text><path d="M667.0 456.25 H945.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1177.0 456.25 H1318 V589.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1432.0 638.75 H1455.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1573 593.75 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1573 228.75 V140.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><g class="fn"><rect x="184.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="404.0" cy="52.25" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="390.0" y="38.25" width="28" height="28"/><text x="200.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Chamado repetido</text><text x="200.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">3+ iguais em 7 dias</text></g><g class="fn"><rect x="439.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="659.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="645.0" y="220.75" width="28" height="28"/><text x="455.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Registra</text><text x="455.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">vincula os incidentes</text></g><g class="fn"><rect x="439.0" y="411.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="455.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Investiga</text><text x="455.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">logs e histórico</text></g><g class="fn"><rect x="694.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="914.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="900.0" y="220.75" width="28" height="28"/><text x="710.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Publica o contorno</text><text x="710.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">erro conhecido</text></g><g class="fn"><rect x="949.0" y="411.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="965.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Causa raiz</text><text x="965.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">5 porquês</text></g><g class="fn"><rect x="1204.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="1220.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Corrige</text><text x="1220.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">solução definitiva</text></g><g class="fn"><rect x="1459.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><rect x="1635.0" y="580.75" width="60" height="26" rx="6" fill="#00472A"/><text x="1665.0" y="599.75" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">GMUD</text><text x="1475.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Implanta</text><text x="1475.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">em produção</text></g><g class="fn"><rect x="1459.0" y="228.75" width="228" height="90" rx="16" fill="#02925D" stroke="#02925D" stroke-width="3"/><text x="1475.0" y="266.75" font-size="21" font-weight="800" fill="#ffffff" font-family="Archivo, sans-serif" letter-spacing="-.3">Encerra</text><text x="1475.0" y="294.75" font-size="17" font-weight="500" fill="#e3f3ea">7 dias sem repetir</text></g><g class="fn"><rect x="1459.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="1475.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Recebe o aviso</text><text x="1475.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">solução definitiva</text></g></svg></div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     15 · PLANILHA DE RISCOS (matriz)
+     12 · PLANILHA DE RISCOS (matriz)
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-risk" data-title="Riscos">
   <style>
@@ -776,7 +687,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     16 · DIVISOR: A SOLUÇÃO
+     13 · DIVISOR: A SOLUÇÃO
      ===================================================== -->
 <section data-stage="O" class="slide bg-white s-div" data-title="A solução">
   <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -788,7 +699,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     17 · VÍDEO DA SOLUÇÃO
+     14 · VÍDEO DA SOLUÇÃO
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-video" data-title="Vídeo">
   <style>
@@ -804,7 +715,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     18 · DIAGRAMA TÉCNICO (visão completa)
+     15 · DIAGRAMA TÉCNICO (visão completa)
      ===================================================== -->
 <section data-stage="O" class="slide bg-white s-arch" data-title="Diagrama técnico">
   <style>
@@ -822,7 +733,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     19 · ZOOM NO DIAGRAMA, ETAPA POR ETAPA
+     16 · ZOOM NO DIAGRAMA, ETAPA POR ETAPA
      A região de zoom fica em data-region (x0,y0,x1,y1 no SVG 1440×700).
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 1">
@@ -896,7 +807,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     26 · ESTRUTURA DO PONTO DE COLETA (animação)
+     23 · ESTRUTURA DO PONTO DE COLETA (animação)
      Monta o ponto: compartimentos, sensores, leituras e, por fim,
      o alerta que vale para o ponto inteiro.
      ===================================================== -->
@@ -974,7 +885,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     27 · MODELAGEM DO BANCO (DER v4.2)
+     24 · MODELAGEM DO BANCO (DER v4.2)
      ===================================================== -->
 <section data-stage="O" class="slide bg-white s-der" data-title="Modelagem">
   <style>
@@ -992,7 +903,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     28 · O QUE CADA TABELA GARANTE (benefício para a prefeitura)
+     25 · O QUE CADA TABELA GARANTE (benefício para a prefeitura)
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-tabs" data-title="Benefício das tabelas">
   <style>
@@ -1019,7 +930,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     29 · DER EM DESTAQUE: coleta × compartimento
+     26 · DER EM DESTAQUE: coleta × compartimento
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-zoom s-derz" data-title="Coleta e compartimento">
   <div class="cap">
@@ -1032,7 +943,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     30 · SITE INSTITUCIONAL
+     27 · SITE INSTITUCIONAL
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-site" data-title="Site institucional">
   <style>
@@ -1059,7 +970,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     31 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
+     28 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-rules" data-title="Regras do negócio">
   <style>
@@ -1096,7 +1007,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     32 · SERVIDOR NA MÁQUINA VIRTUAL
+     29 · SERVIDOR NA MÁQUINA VIRTUAL
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-vm" data-title="Máquina virtual">
   <style>
@@ -1123,7 +1034,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     33 · MANUAL DE INSTALAÇÃO
+     30 · MANUAL DE INSTALAÇÃO
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-manual" data-title="Manual de instalação">
   <style>
@@ -1147,27 +1058,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     34 · CENTRAL DE SUPORTE E DE CHAMADOS
-     ===================================================== -->
-<section data-stage="O" class="slide bg-grid s-help" data-title="Central de suporte">
-  <style>
-    .s-help .b1 { position:absolute; left:110px; top:340px; width:840px; }
-    .s-help .b2 { position:absolute; right:110px; top:430px; width:840px; }
-    .s-help .cap { margin-top:18px; font:700 24px var(--font-body); color:var(--g-deep); }
-    .s-help .go { position:absolute; right:110px; top:150px; }
-  </style>
-  <div class="pad">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Suporte ao cliente</div>
-    <h2 class="reveal d1">Um só lugar para <span class="g">pedir ajuda</span>.</h2>
-  </div>
-  <a class="btn jira go reveal d2" href="https://smartcoleta-sptech.atlassian.net/servicedesk/customer/" target="_blank" rel="noopener"><img src="assets/ic-jira.png" alt="">Abrir a central no Jira<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-  <div class="b1 reveal left d2"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Central de suporte</span></div><img src="assets/tela-suporte.jpg" alt="Central de suporte"></div><div class="cap">Central de suporte: base de ajuda e canais</div></div>
-  <div class="b2 reveal right d3"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Central de chamados</span></div><img src="assets/tela-chamados.jpg" alt="Central de chamados"></div><div class="cap">Central de chamados: todo contato vira chamado com número</div></div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     35 · GMUD: O QUE TODA MUDANÇA PASSA ANTES DE ENTRAR
+     31 · GMUD: O QUE TODA MUDANÇA PASSA ANTES DE ENTRAR
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-gmud" data-title="GMUD">
   <style>
@@ -1195,7 +1086,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     36 · GMUD: FLUXO DA MUDANÇA
+     32 · GMUD: FLUXO DA MUDANÇA
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-gflow" data-title="Fluxo da mudança">
   <style>
@@ -1228,6 +1119,115 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <div class="card reveal d6"><b class="t">ROLLBACK · 6 H</b><p>Volta à versão anterior e reinicia o site. Sem perda de dados: o banco não é alterado.</p></div>
     <div class="card reveal d7"><b class="t">SUCESSO QUANDO</b><p>Painel igual ao banco, alertas corretos, atualização a cada 15 min e nenhum rollback.</p></div>
   </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     33 · CENTRAL DE SUPORTE E DE CHAMADOS
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-help" data-title="Central de suporte">
+  <style>
+    .s-help .b1 { position:absolute; left:110px; top:340px; width:840px; }
+    .s-help .b2 { position:absolute; right:110px; top:430px; width:840px; }
+    .s-help .cap { margin-top:18px; font:700 24px var(--font-body); color:var(--g-deep); }
+    .s-help .go { position:absolute; right:110px; top:150px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Suporte ao cliente</div>
+    <h2 class="reveal d1">Um só lugar para <span class="g">pedir ajuda</span>.</h2>
+  </div>
+  <a class="btn jira go reveal d2" href="https://smartcoleta-sptech.atlassian.net/servicedesk/customer/" target="_blank" rel="noopener"><img src="assets/ic-jira.png" alt="">Abrir a central no Jira<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <div class="b1 reveal left d2"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Central de suporte</span></div><img src="assets/tela-suporte.jpg" alt="Central de suporte"></div><div class="cap">Central de suporte: base de ajuda e canais</div></div>
+  <div class="b2 reveal right d3"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Central de chamados</span></div><img src="assets/tela-chamados.jpg" alt="Central de chamados"></div><div class="cap">Central de chamados: todo contato vira chamado com número</div></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     34 · NÍVEIS DE ATENDIMENTO E SLA
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-levels" data-title="N1, N2 e N3">
+  <style>
+    .s-levels .lv { position:absolute; left:110px; top:350px; width:1080px; display:flex; flex-direction:column; gap:20px; }
+    .s-levels .row { display:flex; gap:26px; align-items:center; background:#fff; border:1.5px solid var(--tint-line); border-radius:18px; padding:26px 32px; }
+    .s-levels .tag { flex:none; width:110px; height:110px; border-radius:22px; display:flex; align-items:center; justify-content:center; font:900 44px var(--font-display); color:#fff; }
+    .s-levels .row h3 { font-size:34px; font-weight:800; }
+    .s-levels .row p { font-size:24px; line-height:1.35; color:var(--ink-2); margin-top:6px; }
+    .s-levels .sla { position:absolute; right:110px; top:350px; width:500px; }
+    .s-levels table { width:100%; border-collapse:collapse; margin-top:14px; }
+    .s-levels td { padding:13px 4px; border-top:1px solid var(--tint-line); font:500 24px var(--font-body); }
+    .s-levels td:last-child { text-align:right; font-weight:800; font-family:var(--font-display); font-size:28px; }
+    .s-levels .p { display:inline-block; width:58px; padding:4px 0; text-align:center; border-radius:8px; color:#fff; font:800 20px var(--font-display); margin-right:12px; }
+    .s-levels .rule { margin-top:20px; font:500 21px/1.4 var(--font-body); color:var(--ink-2); padding:18px 20px; border-radius:14px; background:#FFF6DD; border:1.5px solid #F2DC9A; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Central de serviço</div>
+    <h2 class="reveal d1">Três níveis, <span class="g">um dono</span> do chamado.</h2>
+  </div>
+  <div class="lv">
+    <div class="row reveal d2"><div class="tag" style="background:var(--g)">N1</div><div><h3>Central de Serviços</h3><p>Registra, classifica e prioriza. Resolve pela base de conhecimento e acompanha até o fim.</p></div></div>
+    <div class="row reveal d3"><div class="tag" style="background:#2F8F86">N2</div><div><h3>Suporte técnico</h3><p>Infraestrutura (VM, MySQL, APIs) e campo (sensor, Arduino, bateria).</p></div></div>
+    <div class="row reveal d4"><div class="tag" style="background:var(--g-deep)">N3</div><div><h3>Especialistas</h3><p>Desenvolvedores, DBA e fornecedores. Corrigem e implantam por GMUD.</p></div></div>
+  </div>
+  <div class="sla card white reveal right d3">
+    <h3>SLA de resolução</h3>
+    <table>
+      <tr><td><span class="p" style="background:var(--crit)">P1</span>Crítica</td><td>1 h</td></tr>
+      <tr><td><span class="p" style="background:#E8772E">P2</span>Alta</td><td>4 h</td></tr>
+      <tr><td><span class="p" style="background:var(--warn)">P3</span>Média</td><td>24 h</td></tr>
+      <tr><td><span class="p" style="background:#2F8F86">P4</span>Baixa</td><td>48 h</td></tr>
+    </table>
+    <div class="rule"><b>Regra SmartColeta:</b> compartimento orgânico ou já crítico sobe a urgência em um nível.</div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     35 · FLUXO 1: INCIDENTES (esquema com raias e o Jira)
+     O SVG é gerado em src/flows.py.
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-flow" data-steps="1" data-title="Fluxo de incidentes">
+  <style>
+    .s-flow .pad { padding-top:66px; }
+    .s-flow h2 { font-size:58px; }
+    /* Duas camadas no mesmo lugar: o fluxograma original da documentação (passo 0)
+       e o esquema resumido (passo 1). A seta para a direita troca de uma para a outra. */
+    .s-flow .scheme, .s-flow .orig { position:absolute; left:110px; top:236px; width:1700px; height:730px; border-radius:18px; overflow:hidden; border:1.5px solid var(--tint-line); background:#fff; }
+    .s-flow .scheme svg { display:block; max-width:none; max-height:none; }
+    .s-flow .orig { display:flex; align-items:center; justify-content:center; transition:opacity .8s ease, transform 1s var(--ease), filter .8s ease; }
+    .s-flow .orig img { width:100%; height:100%; object-fit:contain; }
+    .s-flow .scheme { opacity:0; transform:scale(1.06); transition:opacity .8s ease .25s, transform 1s var(--ease) .25s; pointer-events:none; }
+    .s-flow[data-step="1"] .orig { opacity:0; transform:scale(.9); filter:blur(8px); }
+    .s-flow[data-step="1"] .scheme { opacity:1; transform:none; pointer-events:auto; }
+    .s-flow .state { position:absolute; right:110px; top:58px; height:50px; }
+    .s-flow .state > * { position:absolute; right:0; top:0; white-space:nowrap; transition:opacity .5s ease; }
+    .s-flow .full-tag { display:flex; align-items:center; gap:10px; padding:10px 20px; border-radius:100px; background:#fff; border:1.5px solid var(--tint-line); font:700 21px var(--font-body); color:var(--g-deep); }
+    .s-flow .full-tag i { font-style:normal; font-weight:500; color:var(--mut); }
+    .s-flow[data-step="1"] .full-tag, .s-flow:not([data-step="1"]) .jira-tag { opacity:0; }
+    .s-flow .jira-tag { display:flex; align-items:center; gap:12px; padding:10px 20px 10px 12px;
+      border-radius:100px; background:#EEF4FF; border:1.5px solid #BFD3F5; font:700 21px var(--font-body); color:#1D4F9E; }
+    .s-flow .jira-tag img { width:30px; height:30px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fluxo 1 · Gerenciamento de incidentes</div>
+    <h2 class="reveal d1">Objetivo: <span class="g">devolver o serviço</span> o mais rápido possível.</h2>
+  </div>
+  <div class="state reveal d1"><div class="full-tag">Fluxo completo <i>· documentação</i></div><div class="jira-tag"><img src="assets/ic-jira.png" alt="">Chamado registrado no Jira</div></div>
+  <div class="orig reveal zoom d2"><img src="assets/fluxo-incidentes-original.jpg" alt="Fluxograma original de gerenciamento de incidentes"></div>
+  <div class="scheme"><svg class="flow-svg" viewBox="0 0 1700 730" width="1700" height="730" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif"><defs><marker id="arr-inc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33463b"/></marker></defs><rect x="0" y="0.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="0.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="87.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">Usuário</text><text x="22" y="113.25" font-size="15" font-weight="600" fill="#5d6f64">gestor ou fiscal</text><rect x="0" y="182.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="182.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="269.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N1</text><text x="22" y="295.75" font-size="15" font-weight="600" fill="#5d6f64">Central de Serviços</text><line x1="0" y1="182.5" x2="1700" y2="182.5" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="365.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="365.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="452.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N2</text><text x="22" y="478.25" font-size="15" font-weight="600" fill="#5d6f64">Suporte técnico</text><line x1="0" y1="365.0" x2="1700" y2="365.0" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="547.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="547.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="634.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N3</text><text x="22" y="660.75" font-size="15" font-weight="600" fill="#5d6f64">Especialistas</text><line x1="0" y1="547.5" x2="1700" y2="547.5" stroke="#cfe3d6" stroke-width="2"/><path d="M412.0 91.25 H553 V224.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M667.0 273.75 H690.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M922.0 273.75 H1200.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1063.0" y="261.75" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Sim</text><path d="M808 318.75 V407.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="820" y="371.0" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Não ou P1/P2</text><path d="M922.0 456.25 H945.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1177.0 456.25 H1318 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1191.0" y="444.25" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Sim</text><path d="M1063 501.25 V589.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1075" y="553.5" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Não</text><path d="M1177.0 638.75 H1200.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1318 593.75 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1318 228.75 V140.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><path d="M1432.0 91.25 H1573 V224.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-inc)"/><text x="1446.0" y="79.25" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">Sim</text><g class="fn"><rect x="184.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="404.0" cy="52.25" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="390.0" y="38.25" width="28" height="28"/><text x="200.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Abre o chamado</text><text x="200.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">no Jira ou por alerta</text></g><g class="fn"><rect x="439.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="659.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="645.0" y="220.75" width="28" height="28"/><text x="455.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Registra</text><text x="455.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">prioriza de P1 a P4</text></g><g class="fn"><rect x="694.0" y="228.75" width="228" height="90" rx="16" fill="#FFF6DD" stroke="#E8A317" stroke-width="3"/><text x="710.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">N1 resolve?</text><text x="710.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">base de conhecimento</text></g><g class="fn"><rect x="694.0" y="411.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="710.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Diagnóstico</text><text x="710.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">logs, VM, MySQL</text></g><g class="fn"><rect x="949.0" y="411.25" width="228" height="90" rx="16" fill="#FFF6DD" stroke="#E8A317" stroke-width="3"/><text x="965.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Resolve no N2?</text><text x="965.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">contorno ou reinício</text></g><g class="fn"><rect x="949.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="965.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Corrige e testa</text><text x="965.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">código e firmware</text></g><g class="fn"><rect x="1204.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><rect x="1380.0" y="580.75" width="60" height="26" rx="6" fill="#00472A"/><text x="1410.0" y="599.75" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">GMUD</text><text x="1220.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Implanta</text><text x="1220.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">com plano de volta</text></g><g class="fn"><rect x="1204.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="1424.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="1410.0" y="220.75" width="28" height="28"/><text x="1220.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Informa</text><text x="1220.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">atualiza o chamado</text></g><g class="fn"><rect x="1204.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="1220.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Confirma</text><text x="1220.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">aprova a solução</text></g><g class="fn"><rect x="1459.0" y="228.75" width="228" height="90" rx="16" fill="#02925D" stroke="#02925D" stroke-width="3"/><text x="1475.0" y="266.75" font-size="21" font-weight="800" fill="#ffffff" font-family="Archivo, sans-serif" letter-spacing="-.3">Encerra</text><text x="1475.0" y="294.75" font-size="17" font-weight="500" fill="#e3f3ea">atualiza a base</text></g></svg></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     36 · FLUXO 2: PROBLEMAS (esquema com raias e o Jira)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-flow" data-steps="1" data-title="Fluxo de problemas">
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fluxo 2 · Gerenciamento de problemas</div>
+    <h2 class="reveal d1">Objetivo: achar a <span class="g">causa raiz</span> para não voltar.</h2>
+  </div>
+  <div class="state reveal d1"><div class="full-tag">Fluxo completo <i>· documentação</i></div><div class="jira-tag"><img src="assets/ic-jira.png" alt="">Problema vinculado no Jira</div></div>
+  <div class="orig reveal zoom d2"><img src="assets/fluxo-problemas-original.jpg" alt="Fluxograma original de gerenciamento de problemas"></div>
+  <div class="scheme"><svg class="flow-svg" viewBox="0 0 1700 730" width="1700" height="730" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif"><defs><marker id="arr-prob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33463b"/></marker></defs><rect x="0" y="0.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="0.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="87.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">Usuário</text><text x="22" y="113.25" font-size="15" font-weight="600" fill="#5d6f64">gestor ou fiscal</text><rect x="0" y="182.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="182.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="269.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N1</text><text x="22" y="295.75" font-size="15" font-weight="600" fill="#5d6f64">Central de Serviços</text><line x1="0" y1="182.5" x2="1700" y2="182.5" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="365.0" width="1700" height="182.5" fill="#F3F8F4"/><rect x="0" y="365.0" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="452.25" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N2</text><text x="22" y="478.25" font-size="15" font-weight="600" fill="#5d6f64">Suporte técnico</text><line x1="0" y1="365.0" x2="1700" y2="365.0" stroke="#cfe3d6" stroke-width="2"/><rect x="0" y="547.5" width="1700" height="182.5" fill="#E6F4EC"/><rect x="0" y="547.5" width="156" height="182.5" fill="#ffffff" opacity=".55"/><text x="22" y="634.75" font-size="28" font-weight="900" fill="#00472A" font-family="Archivo, sans-serif">N3</text><text x="22" y="660.75" font-size="15" font-weight="600" fill="#5d6f64">Especialistas</text><line x1="0" y1="547.5" x2="1700" y2="547.5" stroke="#cfe3d6" stroke-width="2"/><path d="M412.0 91.25 H553 V224.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M553 318.75 V407.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M667.0 456.25 H808 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><text x="681.0" y="444.25" font-size="18" font-weight="700" fill="#33463b" text-anchor="start">tem contorno</text><path d="M667.0 456.25 H945.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1177.0 456.25 H1318 V589.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1432.0 638.75 H1455.0" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1573 593.75 V322.75" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><path d="M1573 228.75 V140.25" fill="none" stroke="#33463b" stroke-width="2.6" marker-end="url(#arr-prob)"/><g class="fn"><rect x="184.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="404.0" cy="52.25" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="390.0" y="38.25" width="28" height="28"/><text x="200.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Chamado repetido</text><text x="200.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">3+ iguais em 7 dias</text></g><g class="fn"><rect x="439.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="659.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="645.0" y="220.75" width="28" height="28"/><text x="455.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Registra</text><text x="455.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">vincula os incidentes</text></g><g class="fn"><rect x="439.0" y="411.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="455.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Investiga</text><text x="455.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">logs e histórico</text></g><g class="fn"><rect x="694.0" y="228.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><circle cx="914.0" cy="234.75" r="22" fill="#fff" stroke="#BFD3F5" stroke-width="2"/><image href="assets/ic-jira.png" x="900.0" y="220.75" width="28" height="28"/><text x="710.0" y="266.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Publica o contorno</text><text x="710.0" y="294.75" font-size="17" font-weight="500" fill="#5d6f64">erro conhecido</text></g><g class="fn"><rect x="949.0" y="411.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="965.0" y="449.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Causa raiz</text><text x="965.0" y="477.25" font-size="17" font-weight="500" fill="#5d6f64">5 porquês</text></g><g class="fn"><rect x="1204.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="1220.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Corrige</text><text x="1220.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">solução definitiva</text></g><g class="fn"><rect x="1459.0" y="593.75" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><rect x="1635.0" y="580.75" width="60" height="26" rx="6" fill="#00472A"/><text x="1665.0" y="599.75" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">GMUD</text><text x="1475.0" y="631.75" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Implanta</text><text x="1475.0" y="659.75" font-size="17" font-weight="500" fill="#5d6f64">em produção</text></g><g class="fn"><rect x="1459.0" y="228.75" width="228" height="90" rx="16" fill="#02925D" stroke="#02925D" stroke-width="3"/><text x="1475.0" y="266.75" font-size="21" font-weight="800" fill="#ffffff" font-family="Archivo, sans-serif" letter-spacing="-.3">Encerra</text><text x="1475.0" y="294.75" font-size="17" font-weight="500" fill="#e3f3ea">7 dias sem repetir</text></g><g class="fn"><rect x="1459.0" y="46.25" width="228" height="90" rx="16" fill="#ffffff" stroke="#02925D" stroke-width="3"/><text x="1475.0" y="84.25" font-size="21" font-weight="800" fill="#0d1d14" font-family="Archivo, sans-serif" letter-spacing="-.3">Recebe o aviso</text><text x="1475.0" y="112.25" font-size="17" font-weight="500" fill="#5d6f64">solução definitiva</text></g></svg></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
