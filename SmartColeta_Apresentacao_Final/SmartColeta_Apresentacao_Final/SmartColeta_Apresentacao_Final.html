@@ -1247,7 +1247,35 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     37 · PRÓXIMOS PASSOS
+     37 · SUPORTE AO USUÁRIO EM 6 PASSOS
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-steps" data-title="Suporte ao usuário">
+  <style>
+    .s-steps .grid { position:absolute; left:110px; right:110px; top:360px; display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+    .s-steps .card { background:#fff; height:270px; display:flex; flex-direction:column; gap:18px; }
+    .s-steps .card h3 { font-size:32px; }
+    .s-steps .card p { margin:0; font-size:23px; }
+    .s-steps .card.last { background:var(--g); border-color:var(--g); }
+    .s-steps .card.last h3, .s-steps .card.last p { color:#fff; }
+    .s-steps .card.last .num-badge { background:#fff; color:var(--g); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Suporte ao usuário</div>
+    <h2 class="reveal d1">Do chamado aberto ao <span class="g">chamado encerrado</span>.</h2>
+  </div>
+  <div class="grid">
+    <div class="card reveal d1"><span class="num-badge">1</span><h3>Usuário abre um chamado</h3><p>Pela plataforma, ou o alerta automático abre por ele.</p></div>
+    <div class="card reveal d2"><span class="num-badge">2</span><h3>N1 classifica</h3><p>Prioriza por impacto e urgência.</p></div>
+    <div class="card reveal d3"><span class="num-badge">3</span><h3>N1 escala</h3><p>Em P1 ou P2, vai na hora para o N2, que passa ao N3 se preciso.</p></div>
+    <div class="card reveal d4"><span class="num-badge">4</span><h3>A solução é aplicada</h3><p>N1, N2 ou N3 resolvem e informam o usuário.</p></div>
+    <div class="card reveal d5"><span class="num-badge">5</span><h3>O usuário avalia</h3><p>Pode aprovar ou reprovar a solução.</p></div>
+    <div class="card last reveal d6"><span class="num-badge">6</span><h3>Chamado encerrado</h3><p>Com a aprovação, fecha e a base de conhecimento é atualizada.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     38 · PRÓXIMOS PASSOS
      ===================================================== -->
 <section data-stage="W" class="slide bg-grid s-next" data-title="Próximos passos">
   <style>
@@ -1276,7 +1304,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     38 · OBRIGADO
+     39 · OBRIGADO
      ===================================================== -->
 <section data-stage="W" class="slide bg-green s-end" data-title="Obrigado">
   <style>
