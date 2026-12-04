@@ -1611,10 +1611,24 @@ class SlidePresentation {
    O texto editado fica salvo neste navegador; Ctrl+S baixa o HTML com as mudanças.
    =========================================== */
 class InlineEditor {
+    /* As edições ficam salvas neste navegador, presas ao slide (data-title) e ao texto
+       original de cada elemento. Se o deck mudar (slide novo, ordem nova, texto novo),
+       uma edição antiga só volta se o texto original daquele elemento ainda for o mesmo;
+       caso contrário é ignorada, em vez de cair no lugar errado. */
     constructor() {
         this.isActive = false;
-        this.key = 'smartcoleta-final-edicoes';
+        this.key = 'smartcoleta-edicoes-v2';
+        try { localStorage.removeItem('smartcoleta-final-edicoes'); } catch (e) { /* formato antigo, por posição */ }
         this.targets = Array.from(document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide small, .slide .pill, .slide .eyebrow'));
+        const porSlide = new Map();
+        this.ids = this.targets.map((el) => {
+            const slide = el.closest('.slide');
+            const titulo = slide.dataset.title || '';
+            const n = porSlide.get(slide) || 0;
+            porSlide.set(slide, n + 1);
+            return `${titulo}#${n}`;
+        });
+        this.originais = this.targets.map((el) => el.innerHTML);
         this.restore();
     }
     toggleEditMode() {
@@ -1628,15 +1642,24 @@ class InlineEditor {
         if (!this.isActive) this.save();
     }
     save() {
+        /* guarda só o que mudou, junto com o texto original para conferir depois */
         const data = {};
-        this.targets.forEach((el, i) => { data[i] = el.innerHTML; });
-        try { localStorage.setItem(this.key, JSON.stringify(data)); } catch (e) { /* armazenamento indisponível */ }
+        this.targets.forEach((el, i) => {
+            if (el.innerHTML !== this.originais[i]) data[this.ids[i]] = { de: this.originais[i], para: el.innerHTML };
+        });
+        try {
+            if (Object.keys(data).length) localStorage.setItem(this.key, JSON.stringify(data));
+            else localStorage.removeItem(this.key);
+        } catch (e) { /* armazenamento indisponível */ }
     }
     restore() {
         let data = null;
         try { data = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch (e) { data = null; }
         if (!data) return;
-        this.targets.forEach((el, i) => { if (data[i] !== undefined) el.innerHTML = data[i]; });
+        this.targets.forEach((el, i) => {
+            const ed = data[this.ids[i]];
+            if (ed && ed.de === this.originais[i]) el.innerHTML = ed.para;
+        });
     }
     download() {
         this.save();
