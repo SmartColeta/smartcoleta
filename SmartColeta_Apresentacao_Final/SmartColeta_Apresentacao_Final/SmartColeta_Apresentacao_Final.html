@@ -288,6 +288,25 @@ b, strong { font-weight: 700; }
     font: 700 14px var(--font-body); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
 .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
 .edit-toggle.active { background: var(--crit); }
+
+/* ===========================================
+   CRONÔMETRO DA APRESENTAÇÃO (tecla T)
+   Fica fora do palco, no canto superior direito. Meta: 12 minutos.
+   =========================================== */
+.timer { position: fixed; top: 16px; right: 16px; z-index: 10001; display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px 8px 12px; border-radius: 100px; background: rgba(13,29,20,.86); color: #fff;
+    font: 700 20px var(--font-mono); letter-spacing: .02em; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
+.timer.show { opacity: 1; transform: none; }
+.timer i { width: 12px; height: 12px; border-radius: 50%; background: var(--lime); }
+.timer.running i { animation: timer-pulse 1s ease-in-out infinite; }
+.timer.paused i { background: #9aa7a0; }
+.timer.paused span { opacity: .6; }
+.timer.warn { background: rgba(160,110,0,.92); }
+.timer.over { background: rgba(190,40,40,.94); }
+.timer small { font: 600 13px var(--font-body); opacity: .75; }
+@keyframes timer-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .timer.running i { animation: none; } }
 body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); outline-offset: 4px; cursor: text; }
 
 
@@ -1585,8 +1604,55 @@ editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
 editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
 document.addEventListener('keydown', (e) => {
     if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) editor.toggleEditMode();
+    /* T: liga/pausa o cronômetro · Shift+T: zera e esconde */
+    if ((e.key === 't' || e.key === 'T') && !document.body.classList.contains('editing') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.shiftKey ? timer.reset() : timer.toggle();
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); editor.download(); }
 });
+
+/* ===========================================
+   CRONÔMETRO
+   T liga e pausa · Shift+T zera e esconde.
+   Fica amarelo aos 10 min e vermelho aos 12 min (tempo do roteiro).
+   =========================================== */
+const timer = {
+    el: null, startedAt: 0, elapsed: 0, running: false, tick: null,
+    META: 12 * 60, AVISO: 10 * 60,
+    init() {
+        this.el = document.createElement('div');
+        this.el.className = 'timer';
+        this.el.setAttribute('aria-live', 'off');
+        this.el.innerHTML = '<i></i><span>00:00</span><small>/ 12:00</small>';
+        document.body.appendChild(this.el);
+    },
+    seconds() { return Math.floor((this.elapsed + (this.running ? Date.now() - this.startedAt : 0)) / 1000); },
+    render() {
+        const t = this.seconds();
+        const mm = String(Math.floor(t / 60)).padStart(2, '0'), ss = String(t % 60).padStart(2, '0');
+        this.el.querySelector('span').textContent = `${mm}:${ss}`;
+        this.el.classList.toggle('warn', t >= this.AVISO && t < this.META);
+        this.el.classList.toggle('over', t >= this.META);
+    },
+    toggle() {
+        this.el.classList.add('show');
+        if (this.running) {
+            this.elapsed += Date.now() - this.startedAt; this.running = false; clearInterval(this.tick);
+        } else {
+            this.startedAt = Date.now(); this.running = true;
+            this.tick = setInterval(() => this.render(), 250);
+        }
+        this.el.classList.toggle('running', this.running);
+        this.el.classList.toggle('paused', !this.running);
+        this.render();
+    },
+    reset() {
+        clearInterval(this.tick); this.running = false; this.elapsed = 0;
+        this.el.classList.remove('show', 'running', 'paused', 'warn', 'over');
+        this.render();
+    },
+};
+timer.init();
 
 </script>
 </body>
