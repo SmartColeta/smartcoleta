@@ -1518,6 +1518,17 @@ class SlidePresentation {
             frame.style.setProperty('--t0', t0);
             frame.style.setProperty('--t1', `translate(${tx}px, ${ty}px) scale(${S})`);
         });
+        /* Zooms em sequência na mesma imagem (etapas do diagrama): o slide seguinte começa
+           no recorte do anterior e só desliza até o novo, sem afastar para a imagem inteira.
+           A moldura também não "entra" de novo, para parecer um único movimento de câmera. */
+        this.slides.forEach((slide, i) => {
+            const frame = slide.querySelector('.zf');
+            const prev = i > 0 ? this.slides[i - 1].querySelector('.zf') : null;
+            if (!frame || !prev) return;
+            if (prev.querySelector('img').getAttribute('src') !== frame.querySelector('img').getAttribute('src')) return;
+            frame.style.setProperty('--t0', prev.style.getPropertyValue('--t1'));
+            frame.classList.remove('reveal', 'd1');
+        });
     }
 
     /* Palco fixo 1920×1080 escalado por inteiro para caber na janela */
