@@ -421,8 +421,8 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     .s-team .m img { position:relative; width:220px; height:220px; margin-top:-130px; border-radius:50%; object-fit:cover; border:8px solid #fff; background:#dff0e3; }
     .s-team .m b { display:block; margin-top:18px; font:900 44px/1 var(--font-display); letter-spacing:-.03em; text-transform:uppercase; color:var(--ink); }
     .s-team .m .full { display:block; margin-top:8px; font:500 17px var(--font-body); color:var(--mut); padding:0 14px; }
-    .s-team .m .role { display:inline-block; margin-top:22px; padding:10px 18px; border-radius:100px; background:var(--c); color:#fff; font:800 21px var(--font-body); }
-    .s-team .m .what { display:block; margin-top:14px; font:500 20px/1.35 var(--font-body); color:var(--ink-2); padding:0 18px; }
+    .s-team .m .roles { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; padding:0 16px; }
+    .s-team .m .role { display:inline-block; padding:9px 16px; border-radius:100px; background:var(--c); color:#fff; font:800 20px var(--font-body); }
     .s-team .mission { position:absolute; left:90px; right:90px; top:880px; display:flex; gap:30px; align-items:center; color:#fff;
       opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s var(--ease); }
     .slide.visible.s-team .mission { opacity:1; transform:none; transition-delay:3.3s; }
@@ -436,11 +436,11 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">Grupo 08 · <span class="g">1ADSA</span></h2>
   </div>
   <div class="row">
-    <div class="m" style="--c:#00472A"><div class="band"></div><img src="assets/eq-davi.jpg" alt="Davi"><b>Davi</b><span class="full">Davi Borges Taioque</span><span class="role">Scrum Master</span><span class="what">Objetivo e próximo passo</span></div>
-    <div class="m" style="--c:#02925D"><div class="band"></div><img src="assets/eq-fernando.jpg" alt="Fernando"><b>Fernando</b><span class="full">Fernando Mateus Santos</span><span class="role">Documentação</span><span class="what">Realidade e custos</span></div>
-    <div class="m" style="--c:#2F8F86"><div class="band"></div><img src="assets/eq-marcos.jpg" alt="Marcos"><b>Marcos</b><span class="full">Marcos Vinicius Miguel Ferreira</span><span class="role">Solução</span><span class="what">Sensor, rede e plataforma</span></div>
-    <div class="m" style="--c:#E8A317"><div class="band"></div><img src="assets/eq-paulo.jpg" alt="Paulo"><b>Paulo</b><span class="full">Paulo Vinicius Paulino de Araujo</span><span class="role">Dados</span><span class="what">Banco de dados e instalação</span></div>
-    <div class="m" style="--c:#62C540"><div class="band"></div><img src="assets/eq-viviane.jpg" alt="Viviane"><b>Viviane</b><span class="full">Viviane Meira Marques</span><span class="role">Operação</span><span class="what">Suporte e mudanças</span></div>
+    <div class="m" style="--c:#00472A"><div class="band"></div><img src="assets/eq-davi.jpg" alt="Davi"><b>Davi</b><span class="full">Davi Borges Taioque</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Virtualização</span></span></div>
+    <div class="m" style="--c:#02925D"><div class="band"></div><img src="assets/eq-fernando.jpg" alt="Fernando"><b>Fernando</b><span class="full">Fernando Mateus Santos</span><span class="roles"><span class="role">Back-end</span><span class="role">Validações</span><span class="role">Dados</span><span class="role">Dashboard</span></span></div>
+    <div class="m" style="--c:#2F8F86"><div class="band"></div><img src="assets/eq-marcos.jpg" alt="Marcos"><b>Marcos</b><span class="full">Marcos Vinicius Miguel Ferreira</span><span class="roles"><span class="role">Design</span><span class="role">Documentação</span></span></div>
+    <div class="m" style="--c:#E8A317"><div class="band"></div><img src="assets/eq-paulo.jpg" alt="Paulo"><b>Paulo</b><span class="full">Paulo Vinicius Paulino de Araujo</span><span class="roles"><span class="role">Wireframe do site</span><span class="role">Experiência do usuário</span><span class="role">API</span></span></div>
+    <div class="m" style="--c:#62C540"><div class="band"></div><img src="assets/eq-viviane.jpg" alt="Viviane"><b>Viviane</b><span class="full">Viviane Meira Marques</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Back-end</span></span></div>
   </div>
   <div class="mission"><b>MISSÃO</b><p>Transformar a coleta de resíduos em um processo mais inteligente, eficiente e sustentável por meio da tecnologia, auxiliando pequenos municípios na otimização de recursos.</p></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
