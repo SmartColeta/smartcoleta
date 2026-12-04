@@ -417,18 +417,76 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     .slide.visible.s-team .m:nth-child(5):after { animation-delay:2.75s; }
     @keyframes flash { 0% { opacity:.95; } 100% { opacity:0; } }
     .s-team .band { height:190px; background:var(--c); position:relative; }
-    .s-team .band:before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(-55deg, rgba(255,255,255,.14) 0 14px, transparent 14px 34px); }
+    /* ===== Materiais: cada card tem a cor e o "material" de um tipo de resíduo =====
+       papel (azul) · radioativo (roxo) · orgânico (marrom) · metal (amarelo) · vidro (vermelho) */
+    .s-team .band:before, .s-team .band:after { content:''; position:absolute; inset:0; pointer-events:none; }
+    .s-team .band svg { position:absolute; right:18px; top:16px; width:62px; height:62px; opacity:.5; }
+
+    /* papel: fibras, pauta e canto dobrado */
+    .s-team .papel { --c:#1E6FD9; --ct:#fff; }
+    .s-team .papel .band { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 2px, transparent 2px 26px), #1E6FD9; }
+    .s-team .papel .band:after { left:auto; bottom:auto; width:54px; height:54px;
+      background:linear-gradient(225deg, #0b3a73 0 50%, #e8f0fb 50% 100%); box-shadow:-4px 4px 10px rgba(0,0,0,.25); border-bottom-left-radius:6px; }
+    .s-team .papel { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), #fff; }
+
+    /* radioativo: aura roxa pulsando, símbolo de radiação e brilho */
+    .s-team .radio { --c:#9B30FF; --ct:#fff; }
+    .s-team .radio .band { background:radial-gradient(circle at 50% 120%, #E3B5FF 0, #B45CFF 30%, #7A12E0 70%, #4B0A8F 100%); }
+    .s-team .radio .band:before { background:repeating-radial-gradient(circle at 50% 120%, rgba(255,255,255,.16) 0 3px, transparent 3px 22px); animation:ondas 2.4s linear infinite; }
+    @keyframes ondas { to { background-position:0 -25px; } }
+    .slide.visible.s-team .radio { animation:aura 2.2s ease-in-out 1.3s infinite; }
+    @keyframes aura { 0%,100% { box-shadow:0 0 30px 6px rgba(168,60,255,.55), 0 30px 60px rgba(0,40,20,.35); }
+                      50% { box-shadow:0 0 60px 16px rgba(190,90,255,.85), 0 30px 60px rgba(0,40,20,.35); } }
+    .s-team .radio img { box-shadow:0 0 0 4px #B45CFF, 0 0 30px 6px rgba(180,92,255,.8); }
+    .s-team .radio .band svg { opacity:.75; filter:drop-shadow(0 0 8px #F0D6FF); animation:gira 10s linear infinite; }
+    @keyframes gira { to { transform:rotate(360deg); } }
+
+    /* orgânico: terra com grãos e folhinhas */
+    .s-team .organico { --c:#7A4A21; --ct:#fff; }
+    .s-team .organico .band { background:
+      radial-gradient(circle at 20% 30%, rgba(40,20,5,.55) 0 4px, transparent 5px),
+      radial-gradient(circle at 70% 60%, rgba(160,110,60,.6) 0 3px, transparent 4px),
+      radial-gradient(circle at 45% 80%, rgba(40,20,5,.5) 0 5px, transparent 6px),
+      radial-gradient(circle at 85% 20%, rgba(170,120,70,.55) 0 3px, transparent 4px);
+      background-size:46px 46px, 38px 38px, 58px 58px, 30px 30px; background-color:#7A4A21; }
+    .s-team .organico .band:before { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode:multiply; }
+    .s-team .organico .band svg { opacity:.85; }
+
+    /* metal: aço escovado amarelo, rebites e reflexo passando */
+    .s-team .metal { --c:#E0A800; --ct:#3a2a00; }
+    .s-team .metal .band { background:
+      radial-gradient(circle at 16px 16px, #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      radial-gradient(circle at calc(100% - 16px) 16px, #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      radial-gradient(circle at 16px calc(100% - 16px), #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 1px, rgba(0,0,0,.08) 1px 3px, rgba(255,255,255,.05) 3px 5px),
+      linear-gradient(180deg, #FFE27A 0%, #E0A800 45%, #B88A00 55%, #F2C94C 100%); }
+    .s-team .metal .band:after { background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.75) 48%, transparent 60%); transform:translateX(-120%); }
+    .slide.visible.s-team .metal .band:after { animation:brilho 3.2s ease-in-out 2.4s infinite; }
+    @keyframes brilho { 0% { transform:translateX(-120%); } 45%,100% { transform:translateX(120%); } }
+    .s-team .metal img { border-color:#F2C94C; box-shadow:0 0 0 3px #8a6a00; }
+
+    /* vidro: translúcido, com reflexos e brilho de garrafa */
+    .s-team .vidro { --c:#E53935; --ct:#fff; background:linear-gradient(160deg, #ffffff 0%, #fff3f3 55%, #ffe3e3 100%); }
+    .s-team .vidro .band { background:linear-gradient(135deg, rgba(255,120,110,.95) 0%, rgba(229,57,53,.92) 40%, rgba(160,20,20,.95) 100%); }
+    .s-team .vidro .band:before { background:
+      linear-gradient(115deg, transparent 18%, rgba(255,255,255,.55) 19%, rgba(255,255,255,.15) 27%, transparent 28%),
+      linear-gradient(115deg, transparent 33%, rgba(255,255,255,.35) 34%, transparent 37%),
+      radial-gradient(ellipse at 80% 10%, rgba(255,255,255,.6), transparent 40%); }
+    .s-team .vidro .band:after { inset:10px; border-radius:14px; border:2px solid rgba(255,255,255,.45); box-shadow:inset 0 0 24px rgba(255,255,255,.35); }
+    .s-team .vidro img { border-color:rgba(255,255,255,.9); box-shadow:0 0 0 3px rgba(229,57,53,.45), inset 0 0 20px rgba(255,255,255,.6); }
+    .s-team .vidro .role { background:linear-gradient(180deg, #ff6f68, #d32f2f); box-shadow:inset 0 1px 0 rgba(255,255,255,.6); }
     .s-team .m img { position:relative; width:220px; height:220px; margin-top:-130px; border-radius:50%; object-fit:cover; border:8px solid #fff; background:#dff0e3; }
     .s-team .m b { display:block; margin-top:18px; font:900 44px/1 var(--font-display); letter-spacing:-.03em; text-transform:uppercase; color:var(--ink); }
     .s-team .m .full { display:block; margin-top:8px; font:500 17px var(--font-body); color:var(--mut); padding:0 14px; }
     .s-team .m .roles { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; padding:0 16px; }
-    .s-team .m .role { display:inline-block; padding:9px 16px; border-radius:100px; background:var(--c); color:#fff; font:800 20px var(--font-body); }
+    .s-team .m .role { display:inline-block; padding:9px 16px; border-radius:100px; background:var(--c); color:var(--ct, #fff); font:800 20px var(--font-body); }
     .s-team .mission { position:absolute; left:90px; right:90px; top:880px; display:flex; gap:30px; align-items:center; color:#fff;
       opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s var(--ease); }
     .slide.visible.s-team .mission { opacity:1; transform:none; transition-delay:3.3s; }
     .s-team .mission b { font:800 22px var(--font-body); letter-spacing:.14em; color:var(--lime); flex:none; }
     .s-team .mission p { font:500 27px/1.4 var(--font-body); color:#e3f3ea; }
-    @media (prefers-reduced-motion: reduce) { .s-team .m { filter:none; transform:none; } .slide.visible.s-team .m:after { animation:none; } }
+    @media (prefers-reduced-motion: reduce) { .s-team .m { filter:none; transform:none; } .slide.visible.s-team .m:after, .slide.visible.s-team .radio, .s-team .radio .band:before, .s-team .radio .band svg, .slide.visible.s-team .metal .band:after { animation:none; } }
   </style>
   <div class="rays"></div>
   <div class="pad">
@@ -436,11 +494,11 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">Grupo 08 · <span class="g">1ADSA</span></h2>
   </div>
   <div class="row">
-    <div class="m" style="--c:#00472A"><div class="band"></div><img src="assets/eq-davi.jpg" alt="Davi"><b>Davi</b><span class="full">Davi Borges Taioque</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Virtualização</span></span></div>
-    <div class="m" style="--c:#02925D"><div class="band"></div><img src="assets/eq-fernando.jpg" alt="Fernando"><b>Fernando</b><span class="full">Fernando Mateus Santos</span><span class="roles"><span class="role">Back-end</span><span class="role">Validações</span><span class="role">Dados</span><span class="role">Dashboard</span></span></div>
-    <div class="m" style="--c:#2F8F86"><div class="band"></div><img src="assets/eq-marcos.jpg" alt="Marcos"><b>Marcos</b><span class="full">Marcos Vinicius Miguel Ferreira</span><span class="roles"><span class="role">Design</span><span class="role">Documentação</span></span></div>
-    <div class="m" style="--c:#E8A317"><div class="band"></div><img src="assets/eq-paulo.jpg" alt="Paulo"><b>Paulo</b><span class="full">Paulo Vinicius Paulino de Araujo</span><span class="roles"><span class="role">Front-end</span><span class="role">Experiência do usuário</span><span class="role">API</span></span></div>
-    <div class="m" style="--c:#62C540"><div class="band"></div><img src="assets/eq-viviane.jpg" alt="Viviane"><b>Viviane</b><span class="full">Viviane Meira Marques</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Back-end</span></span></div>
+    <div class="m papel"><div class="band"></div><img src="assets/eq-davi.jpg" alt="Davi"><b>Davi</b><span class="full">Davi Borges Taioque</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Virtualização</span></span></div>
+    <div class="m radio"><div class="band"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="9" fill="#fff"/><g fill="#fff"><path d="M50 38 L34 10 A44 44 0 0 1 66 10 Z"/><path d="M60.4 56 L92.8 56 A44 44 0 0 1 76.8 83.7 Z"/><path d="M39.6 56 L23.2 83.7 A44 44 0 0 1 7.2 56 Z"/></g></svg></div><img src="assets/eq-fernando.jpg" alt="Fernando"><b>Fernando</b><span class="full">Fernando Mateus Santos</span><span class="roles"><span class="role">Back-end</span><span class="role">Validações</span><span class="role">Dados</span><span class="role">Dashboard</span></span></div>
+    <div class="m organico"><div class="band"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" fill="#9BD86A"/><path d="M2 21c0-3 1.9-5.4 5.1-6" stroke="#9BD86A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><img src="assets/eq-marcos.jpg" alt="Marcos"><b>Marcos</b><span class="full">Marcos Vinicius Miguel Ferreira</span><span class="roles"><span class="role">Design</span><span class="role">Documentação</span></span></div>
+    <div class="m metal"><div class="band"></div><img src="assets/eq-paulo.jpg" alt="Paulo"><b>Paulo</b><span class="full">Paulo Vinicius Paulino de Araujo</span><span class="roles"><span class="role">Front-end</span><span class="role">Experiência do usuário</span><span class="role">API</span></span></div>
+    <div class="m vidro"><div class="band"></div><img src="assets/eq-viviane.jpg" alt="Viviane"><b>Viviane</b><span class="full">Viviane Meira Marques</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Back-end</span></span></div>
   </div>
   <div class="mission"><b>MISSÃO</b><p>Transformar a coleta de resíduos em um processo mais inteligente, eficiente e sustentável por meio da tecnologia, auxiliando pequenos municípios na otimização de recursos.</p></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
