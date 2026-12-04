@@ -1132,7 +1132,37 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     29 · SERVIDOR NA MÁQUINA VIRTUAL
+     29 · O FISCAL ACOMPANHA DA RUA (dashboard no celular)
+     O celular rola a tela do dashboard sozinho.
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-rua" data-title="Fiscal na rua">
+  <style>
+    .s-rua .txt { position:absolute; left:110px; top:86px; width:860px; }
+    .s-rua .txt h2 { font-size:96px; }
+    .s-rua .pts { margin-top:46px; display:flex; flex-direction:column; gap:16px; }
+    .s-rua .pts .pill { align-self:flex-start; font-size:24px; padding:14px 26px; }
+    .s-rua .halo { position:absolute; right:150px; top:110px; width:760px; height:760px; border-radius:50%;
+      background:radial-gradient(circle at 40% 35%, #62C540 0%, #02925D 55%, #00472A 100%); opacity:.95; }
+    .s-rua .halo:after { content:''; position:absolute; inset:-36px; border-radius:50%; border:3px dashed rgba(2,146,93,.35); }
+    .s-rua .phone { position:absolute; right:320px; top:70px; width:420px; height:900px; border-radius:56px; background:#0d1d14; padding:16px;
+      box-shadow:0 40px 80px rgba(0,71,42,.35); }
+    .s-rua .screen { width:100%; height:100%; border-radius:42px; overflow:hidden; background:#fff; }
+    .s-rua .screen img { width:100%; display:block; transform:translateY(0); transition:transform 7s ease-in-out 1s; }
+    .slide.visible.s-rua .screen img { transform:translateY(-52%); }
+    @media (prefers-reduced-motion: reduce) { .s-rua .screen img { transition:none; } }
+  </style>
+  <div class="txt">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard no celular</div>
+    <h2 class="reveal d1">O fiscal acompanha<br>da <span class="g">rua</span>.</h2>
+    <p class="lead reveal d2" style="width:760px">Mesma informação, em uma coluna. A lista mais urgente vem primeiro.</p>
+  </div>
+  <div class="halo reveal zoom d1"></div>
+  <div class="phone reveal d2"><div class="screen"><img src="assets/dash-celular.jpg" alt="Dashboard da SmartColeta no celular"></div></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     30 · SERVIDOR NA MÁQUINA VIRTUAL
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-vm" data-title="Máquina virtual">
   <style>
@@ -1159,7 +1189,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     30 · MANUAL DE INSTALAÇÃO
+     31 · MANUAL DE INSTALAÇÃO
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-manual" data-title="Manual de instalação">
   <style>
@@ -1183,7 +1213,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     31 · GMUD: O QUE TODA MUDANÇA PASSA ANTES DE ENTRAR
+     32 · GMUD: O QUE TODA MUDANÇA PASSA ANTES DE ENTRAR
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-gmud" data-title="GMUD">
   <style>
@@ -1211,7 +1241,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     32 · GMUD: FLUXO DA MUDANÇA
+     33 · GMUD: FLUXO DA MUDANÇA
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-gflow" data-title="Fluxo da mudança">
   <style>
@@ -1248,7 +1278,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     33 · CENTRAL DE SUPORTE E DE CHAMADOS
+     34 · CENTRAL DE SUPORTE E DE CHAMADOS
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-help" data-title="Central de suporte">
   <style>
@@ -1268,7 +1298,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     34 · NÍVEIS DE ATENDIMENTO E SLA
+     35 · NÍVEIS DE ATENDIMENTO E SLA
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-levels" data-title="N1, N2 e N3">
   <style>
@@ -1307,7 +1337,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     35 · FLUXO 1: INCIDENTES (fluxograma completo da documentação)
+     36 · FLUXO 1: INCIDENTES (fluxograma completo da documentação)
      ===================================================== -->
 <section data-stage="O" class="slide bg-white s-flow" data-title="Fluxo de incidentes">
   <style>
@@ -1332,7 +1362,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     36 · FLUXO 2: PROBLEMAS (fluxograma completo da documentação)
+     37 · FLUXO 2: PROBLEMAS (fluxograma completo da documentação)
      ===================================================== -->
 <section data-stage="O" class="slide bg-white s-flow" data-title="Fluxo de problemas">
   <div class="pad">
@@ -1345,7 +1375,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     37 · SUPORTE AO USUÁRIO EM 6 PASSOS
+     38 · SUPORTE AO USUÁRIO EM 6 PASSOS
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-steps" data-title="Suporte ao usuário">
   <style>
@@ -1373,7 +1403,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     38 · PRÓXIMOS PASSOS
+     39 · PRÓXIMOS PASSOS
      ===================================================== -->
 <section data-stage="W" class="slide bg-grid s-next" data-title="Próximos passos">
   <style>
@@ -1402,7 +1432,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     39 · OBRIGADO
+     40 · OBRIGADO
      ===================================================== -->
 <section data-stage="W" class="slide bg-green s-end" data-title="Obrigado">
   <style>
