@@ -721,20 +721,20 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   <style>
     .s-arch .pad { padding-top:66px; }
     .s-arch h2 { font-size:64px; }
-    .s-arch .img { position:absolute; left:230px; right:230px; top:240px; }
+    .s-arch .img { position:absolute; left:110px; right:110px; top:236px; }
     .s-arch .img img { width:100%; display:block; }
   </style>
   <div class="pad">
     <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Diagrama técnico de solução</div>
     <h2 class="reveal d1">Oito etapas, do sensor à <span class="g">coleta realizada</span>.</h2>
   </div>
-  <div class="img reveal zoom d2"><img src="assets/arquitetura.svg" alt="Diagrama técnico completo da SmartColeta"></div>
+  <div class="img reveal zoom d2"><img src="assets/arquitetura.png" alt="Diagrama técnico completo da SmartColeta"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
 <!-- =====================================================
      16 · ZOOM NO DIAGRAMA, ETAPA POR ETAPA
-     A região de zoom fica em data-region (x0,y0,x1,y1 no SVG 1440×700).
+     A região de zoom fica em data-region (x0,y0,x1,y1 na imagem 1718×737).
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 1">
   <div class="cap">
@@ -742,7 +742,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">Lixeira com <span class="g">sensor</span></h2>
     <ul class="reveal d2"><li><b>1.1 HC-SR04</b> mede a distância até o lixo</li><li><b>1.2 Arduino Uno R3</b> calcula o nível</li><li>Chip de internet e bateria</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="15,90,465,355"><img src="assets/arquitetura.svg" alt="Detalhe da lixeira com sensor"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="10,8,560,330"><img src="assets/arquitetura.png" alt="Detalhe da lixeira com sensor"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
@@ -752,7 +752,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">Torre <span class="g">ERB</span></h2>
     <ul class="reveal d2"><li>O sinal <b>NB-IoT</b> sai da lixeira</li><li>A torre da operadora leva o dado até a internet</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="120,340,500,650"><img src="assets/arquitetura.svg" alt="Detalhe da torre ERB"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="150,330,520,670"><img src="assets/arquitetura.png" alt="Detalhe da torre ERB"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
@@ -762,7 +762,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">API <span class="g">dat‑acqu‑ino</span></h2>
     <ul class="reveal d2"><li>Recebe a leitura por <b>HTTP POST</b></li><li>Trata o dado</li><li>Faz o <b>INSERT</b> na tabela leitura</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="300,380,760,660"><img src="assets/arquitetura.svg" alt="Detalhe da API dat-acqu-ino"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="545,330,1005,675"><img src="assets/arquitetura.png" alt="Detalhe da API dat-acqu-ino"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
@@ -772,7 +772,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">Banco <span class="g">MySQL</span></h2>
     <ul class="reveal d2"><li>Pontos, compartimentos e sensores</li><li>Leituras e coletas</li><li>Roda numa <b>máquina virtual</b> Lubuntu</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="505,140,840,445"><img src="assets/arquitetura.svg" alt="Detalhe do banco MySQL na máquina virtual"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="585,60,1010,380"><img src="assets/arquitetura.png" alt="Detalhe do banco MySQL na máquina virtual"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
@@ -782,7 +782,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">API <span class="g">web‑data‑viz</span></h2>
     <ul class="reveal d2"><li>Back-end do site em <b>Node.js</b></li><li>CRUD dos recursos e acesso</li><li>Entrega as medidas para os gráficos</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="820,95,1200,400"><img src="assets/arquitetura.svg" alt="Detalhe da API web-data-viz"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="1000,75,1445,410"><img src="assets/arquitetura.png" alt="Detalhe da API web-data-viz"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
@@ -792,17 +792,17 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
     <h2 class="reveal d1">Site <span class="g">institucional</span></h2>
     <ul class="reveal d2"><li><b>6.1</b> Cadastro e login</li><li><b>6.2</b> Dashboard com <b>Chart.js</b></li><li>HTML, CSS e JavaScript</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="735,395,1170,650"><img src="assets/arquitetura.svg" alt="Detalhe do site institucional"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="855,360,1415,705"><img src="assets/arquitetura.png" alt="Detalhe do site institucional"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
 <section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapas 7 e 8">
   <div class="cap">
     <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapas 7 e 8</div>
-    <h2 class="reveal d1">Ação e <span class="g">coleta</span></h2>
-    <ul class="reveal d2"><li>O gestor decide pela dashboard</li><li>O caminhão vai ao ponto</li><li>A coleta fica registrada</li></ul>
+    <h2 class="reveal d1">Decisão e <span class="g">coleta</span></h2>
+    <ul class="reveal d2"><li><b>7</b> O usuário toma a decisão pela dashboard</li><li><b>8</b> A coleta é realizada no ponto</li></ul>
   </div>
-  <div class="zf reveal d1" data-region="1120,140,1440,640"><img src="assets/arquitetura.svg" alt="Detalhe da ação e da coleta realizada"></div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="1480,80,1716,670"><img src="assets/arquitetura.png" alt="Detalhe da decisão do usuário e da coleta realizada"></div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
