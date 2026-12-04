@@ -903,28 +903,43 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     25 · O QUE CADA TABELA GARANTE (benefício para a prefeitura)
+     25 · COMO AS TABELAS SE LIGAM E O QUE CADA UMA GARANTE
+     Gerado por src/rel.py: caixas, linhas e cardinalidade (1 / N).
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-tabs" data-title="Benefício das tabelas">
   <style>
-    .s-tabs .grid { position:absolute; left:110px; right:110px; top:360px; display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
-    .s-tabs .card { background:#fff; height:250px; display:flex; flex-direction:column; gap:18px; padding:30px 30px; }
-    .s-tabs .card code { align-self:flex-start; padding:8px 14px; border-radius:10px; background:var(--g-deep); color:#cfeedd; font:700 20px var(--font-mono); }
-    .s-tabs .card p { margin:0; font:500 25px/1.38 var(--font-body); color:var(--ink); }
+    .s-tabs .pad h2 { font-size:68px; }
+    .s-tabs .tb { position:absolute; width:330px; height:150px; padding:18px 22px; border-radius:18px; background:#fff; border:2px solid var(--tint-line);
+      box-shadow:0 10px 24px rgba(0,71,42,.07); opacity:0; transform:translateY(16px); transition:opacity .5s ease, transform .6s var(--ease); z-index:2; }
+    .slide.visible.s-tabs .tb { opacity:1; transform:none; transition-delay:calc(var(--k) * .12s + .2s); }
+    .s-tabs .tb code { display:inline-block; padding:6px 12px; border-radius:9px; background:var(--g-deep); color:#cfeedd; font:700 19px var(--font-mono); }
+    .s-tabs .tb p { margin-top:12px; font:500 20px/1.35 var(--font-body); color:var(--ink); }
+    .s-tabs .tb.hub { border-color:var(--g); box-shadow:0 0 0 6px rgba(2,146,93,.12); }
+    .s-tabs .tb.hub code { background:var(--g); color:#fff; }
+    .s-tabs .tb.nm { border-style:dashed; border-color:var(--warn); background:#FFFBEF; }
+    .s-tabs .tb.nm code { background:#B7800F; color:#fff; }
+    .s-tabs svg.rel { position:absolute; left:0; top:0; width:1920px; height:1080px; max-width:none; max-height:none; z-index:1; }
+    .s-tabs .ln { fill:none; stroke:#5d7a69; stroke-width:3; stroke-dasharray:900; stroke-dashoffset:900; }
+    .slide.visible.s-tabs .ln { stroke-dashoffset:0; transition:stroke-dashoffset 1s var(--ease); transition-delay:calc(var(--i) * .08s + 1.3s); }
+    .s-tabs .cd { opacity:0; transition:opacity .4s ease; }
+    .slide.visible.s-tabs .cd { opacity:1; transition-delay:2.1s; }
+    .s-tabs .cd circle { fill:#fff; stroke:var(--g); stroke-width:2.5; }
+    .s-tabs .cd text { font:800 17px var(--font-display); fill:var(--g-deep); text-anchor:middle; }
+    .s-tabs .legend { position:absolute; left:110px; top:540px; width:340px; display:flex; flex-direction:column; gap:14px; font:500 20px/1.35 var(--font-body); color:var(--ink-2); }
+    .s-tabs .legend div { display:flex; gap:12px; align-items:center; }
+    .s-tabs .legend i { flex:none; width:30px; height:30px; border-radius:50%; background:#fff; border:2.5px solid var(--g); font:800 16px/25px var(--font-display); color:var(--g-deep); text-align:center; font-style:normal; }
+    .s-tabs .legend s { flex:none; width:30px; height:22px; border-radius:6px; border:2px dashed var(--warn); background:#FFFBEF; }
   </style>
   <div class="pad">
     <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Modelagem do banco de dados</div>
-    <h2 class="reveal d1">Cada tabela garante algo <span class="g">para a prefeitura</span>.</h2>
+    <h2 class="reveal d1">Como as tabelas se ligam e <span class="g">o que garantem</span>.</h2>
   </div>
-  <div class="grid">
-    <div class="card reveal d1"><code>usuario</code><p>Cada usuário pertence a uma prefeitura: ninguém vê dados de outro município.</p></div>
-    <div class="card reveal d1"><code>prefeitura</code><p>Cadastro com CNPJ, cidade e número de habitantes.</p></div>
-    <div class="card reveal d2"><code>ponto_coleta</code><p>Endereço, latitude e longitude: é isso que vira mapa.</p></div>
-    <div class="card reveal d2"><code>compartimento</code><p>Tipo de resíduo e altura, para calcular o quanto está cheio.</p></div>
-    <div class="card reveal d3"><code>parametrizacao</code><p>Define o limite de atenção e o limite crítico.</p></div>
-    <div class="card reveal d3"><code>tipo_residuo</code><p>Orgânico, sem distinção ou reciclável, com a prioridade de coleta.</p></div>
-    <div class="card reveal d4"><code>coleta</code><p>Data de cada coleta e o quanto a lixeira estava cheia: o histórico prova a economia.</p></div>
-    <div class="card reveal d4"><code>sensor · leitura</code><p>Leituras com data e hora, a matéria-prima de tudo.</p></div>
+  <svg class="rel" viewBox="0 0 1920 1080" aria-hidden="true"><path class="ln" style="--i:0" d="M572 350 L455 350"/><g class="cd"><circle cx="548" cy="329" r="15"/><text x="548" y="335">1</text></g><g class="cd"><circle cx="479" cy="329" r="15"/><text x="479" y="335">N</text></g><path class="ln" style="--i:1" d="M902 350 L1018 350"/><g class="cd"><circle cx="926" cy="329" r="15"/><text x="926" y="335">1</text></g><g class="cd"><circle cx="994" cy="329" r="15"/><text x="994" y="335">N</text></g><path class="ln" style="--i:2" d="M1348 350 L1465 350"/><g class="cd"><circle cx="1372" cy="329" r="15"/><text x="1372" y="335">1</text></g><g class="cd"><circle cx="1441" cy="329" r="15"/><text x="1441" y="335">N</text></g><path class="ln" style="--i:3" d="M1183 425 L1183 525"/><g class="cd"><circle cx="1204" cy="449" r="15"/><text x="1204" y="455">1</text></g><g class="cd"><circle cx="1204" cy="501" r="15"/><text x="1204" y="507">N</text></g><path class="ln" style="--i:4" d="M902 570 L1018 570"/><g class="cd"><circle cx="926" cy="549" r="15"/><text x="926" y="555">1</text></g><g class="cd"><circle cx="994" cy="549" r="15"/><text x="994" y="555">N</text></g><path class="ln" style="--i:5" d="M902 850 L960 850 L960 640 L1018 640"/><g class="cd"><circle cx="926" cy="829" r="15"/><text x="926" y="835">1</text></g><g class="cd"><circle cx="994" cy="619" r="15"/><text x="994" y="625">N</text></g><path class="ln" style="--i:6" d="M1348 600 L1465 600"/><g class="cd"><circle cx="1372" cy="579" r="15"/><text x="1372" y="585">1</text></g><g class="cd"><circle cx="1441" cy="579" r="15"/><text x="1441" y="585">N</text></g><path class="ln" style="--i:7" d="M1630 425 L1630 525"/><g class="cd"><circle cx="1651" cy="449" r="15"/><text x="1651" y="455">1</text></g><g class="cd"><circle cx="1651" cy="501" r="15"/><text x="1651" y="507">N</text></g><path class="ln" style="--i:8" d="M1183 675 L1183 775"/><g class="cd"><circle cx="1204" cy="699" r="15"/><text x="1204" y="705">1</text></g><g class="cd"><circle cx="1204" cy="751" r="15"/><text x="1204" y="757">1</text></g><path class="ln" style="--i:9" d="M1348 850 L1465 850"/><g class="cd"><circle cx="1372" cy="829" r="15"/><text x="1372" y="835">1</text></g><g class="cd"><circle cx="1441" cy="829" r="15"/><text x="1441" y="835">N</text></g></svg>
+  <div class="tb " style="left:572px; top:275px; --k:0"><code>prefeitura</code><p>CNPJ, cidade, habitantes e código de acesso.</p></div><div class="tb " style="left:125px; top:275px; --k:1"><code>usuario</code><p>Cada usuário só vê os dados da sua prefeitura.</p></div><div class="tb " style="left:1018px; top:275px; --k:2"><code>ponto_coleta</code><p>Endereço e coordenadas: é isso que vira mapa.</p></div><div class="tb " style="left:1465px; top:275px; --k:3"><code>coleta</code><p>Data de cada coleta: o histórico prova a economia.</p></div><div class="tb hub" style="left:1018px; top:525px; --k:4"><code>compartimento</code><p>Tipo e altura, para calcular o quanto está cheio.</p></div><div class="tb " style="left:572px; top:525px; --k:5"><code>tipo_residuo</code><p>Orgânico, sem distinção ou reciclável, com a prioridade.</p></div><div class="tb " style="left:572px; top:775px; --k:6"><code>parametrizacao</code><p>Limite de atenção e limite crítico.</p></div><div class="tb " style="left:1018px; top:775px; --k:7"><code>sensor</code><p>Um sensor por compartimento.</p></div><div class="tb " style="left:1465px; top:775px; --k:8"><code>leitura</code><p>Distância medida, com data e hora.</p></div><div class="tb nm" style="left:1465px; top:525px; --k:9"><code>coleta_compartimento</code><p>Quanto cada compartimento estava cheio em cada coleta.</p></div>
+  <div class="legend reveal d6">
+    <div><i>1</i><i>N</i>um para muitos: uma prefeitura tem vários pontos</div>
+    <div><i>1</i><i>1</i>um para um: um sensor em cada compartimento</div>
+    <div><s></s>tabela associativa (N:M) entre coleta e compartimento</div>
   </div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
