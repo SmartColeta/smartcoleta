@@ -7,8 +7,7 @@
 // src/database/tabelas_smartcoleta.sql). Este arquivo só EXIBE, FILTRA e
 // ORDENA (a tabela pode ser reordenada por coluna).
 //
-// Os dados vêm das rotas /dashboard da API (src/routes/dashboard.js).
-// dados-exemplo.js imita as mesmas consultas e fica só como referência.
+// Hoje os dados vêm de dados-exemplo.js, que imita as mesmas consultas.
 // ==================================================================
 
 
@@ -21,9 +20,9 @@ let NIVEL_MINIMO_BREVE = 50;  // só entra em "Próximas 6 h" o compartimento no
 let MAX_FILA = 5;             // quantos pontos aparecem no card de alerta
 let MAX_NA_ETIQUETA = 3;      // sensores sem leitura listados na etiqueta antes do "+n"
 let DIAS_DE_LEITURAS = 90;    // até quantos dias atrás o card "Leituras do dia" deixa escolher
-let INTERVALO_TEMPO_REAL = 3000;  // ms entre as buscas do card "Sensor em tempo real" (o sensor grava a cada ~2 s)
-let SEGUNDOS_AO_VIVO = 60;        // última leitura mais nova que isso: mostra "ao vivo"
-let MINUTOS_SEM_LEITURA = 30;     // a mesma regra da vw_estado_compartimento para "Sem leitura"
+let INTERVALO_TEMPO_REAL = 3000;
+let SEGUNDOS_AO_VIVO = 60;
+let MINUTOS_SEM_LEITURA = 30;
 
 // a view devolve a situação escrita; a página usa uma chave curta
 let SITUACOES = { 'Critico': 'critico', 'Atencao': 'atencao', 'Sem leitura': 'semleitura', 'Normal': 'normal' };
@@ -82,14 +81,16 @@ let listaAberta = null;     // { chave, botao } do painel "Ver todos" aberto
 let graficoBairros = null;
 let graficoHistorico = null;
 let graficoTempoReal = null;
-let tempoReal = { timer: null, buscando: false }; // card "Sensor em tempo real"
+let tempoReal = { timer: null, buscando: false };
 
 
 // ==================================================================
 // DADOS
 // Cada função devolve as linhas no MESMO formato das consultas do script.
-// Cada uma faz um fetch() na rota da API correspondente; a prefeitura
-// vem do sessionStorage (gravada no login).
+// Hoje as linhas vêm de obterExemplo() (dados-exemplo.js). Para ligar ao
+// banco, troque o corpo por um fetch() na rota da API, por exemplo:
+//   fetch(`/dashboard/estado/${idPrefeitura}`).then(r => r.json())
+// O resto da página não muda.
 // ==================================================================
 // visão geral: C1 (estado de cada compartimento), C8 (resumo) e C9 (bairros)
 async function carregarDados() {
@@ -121,7 +122,6 @@ async function carregarLeiturasDia(idPonto, data) {
 	return await resposta.json();
 }
 
-// tempo real: as últimas leituras do sensor de um compartimento (a mais nova primeiro)
 async function carregarTempoReal(idCompartimento) {
 	let resposta = await fetch(`/dashboard/tempo-real/${idCompartimento}`);
 	if (!resposta.ok) {
@@ -627,13 +627,8 @@ window.addEventListener('resize', function () {
 
 // ==================================================================
 // CONSULTA: select de ponto de coleta e select de compartimento
-// (no lugar da antiga tabela "Todos os compartimentos").
-// Começa em "Todos os pontos de coleta": a lista mostra todos os
-// compartimentos (do bairro filtrado, se houver) e o segundo select
-// filtra pelo tipo de resíduo. Com um ponto escolhido, o segundo
-// select escolhe um compartimento dele.
+// (no lugar da antiga tabela "Todos os compartimentos")
 // ==================================================================
-// tipos de resíduo presentes nos compartimentos, na ordem de prioridade
 function tiposDeResiduo() {
 	let tipos = {};
 	for (let i = 0; i < compartimentos.length; i++) {
@@ -674,7 +669,6 @@ function aoEscolherPonto() {
 			select.add(new Option(`${c.tipo} (P${c.prioridade}) · sensor ${c.numeroSensor}`, c.idCompartimento));
 		}
 	} else {
-		// o valor leva o prefixo "tipo:" para não confundir com o id de um compartimento
 		escrever('consulta-rotulo-filtro', 'Tipo de resíduo');
 		select.replaceChildren(new Option('Todos os tipos', ''));
 		let tipos = tiposDeResiduo();
@@ -839,8 +833,7 @@ function escolherBairro(nome) {
 
 
 // ==================================================================
-// EXPORTAR CSV (botão do menu lateral; "Reportar Problema" é um link
-// direto para a central de atendimento no Jira)
+// EXPORTAR CSV (botões do topo)
 // ==================================================================
 function celulaCSV(valor) {
 	let texto = valor == null ? '' : String(valor);
@@ -1069,12 +1062,6 @@ function renderizarUltimaColeta(linhas) {
 }
 
 
-// ---------- SENSOR EM TEMPO REAL (rota /dashboard/tempo-real) ----------
-// Busca as últimas leituras do compartimento escolhido a cada
-// INTERVALO_TEMPO_REAL ms, só enquanto a visão do ponto está aberta e a aba
-// está visível. Uma busca nova só sai depois que a anterior voltou.
-
-// monta o select com os compartimentos do ponto (o mais urgente primeiro) e começa a buscar
 function prepararTempoReal(ponto) {
 	let select = document.getElementById('tempo-real-compartimento');
 	let anterior = select.value;
@@ -1084,7 +1071,6 @@ function prepararTempoReal(ponto) {
 		let c = lista[i];
 		select.add(new Option(`${c.tipo} (P${c.prioridade}) · sensor ${c.numeroSensor}`, c.idCompartimento));
 	}
-	// se o compartimento escolhido antes não é deste ponto, volta para o primeiro (o mais urgente)
 	select.value = anterior;
 	if (select.selectedIndex < 0) select.selectedIndex = 0;
 	limparTempoReal();
@@ -1125,12 +1111,10 @@ async function atualizarTempoReal() {
 		tempoReal.buscando = false;
 	}
 
-	// a resposta chegou depois de trocar de compartimento ou de sair do ponto: descarta
 	if (pontoAberto == null || document.getElementById('tempo-real-compartimento').value != idCompartimento) return;
 	renderizarTempoReal(idCompartimento, linhas);
 }
 
-// card vazio enquanto a primeira busca de um compartimento não volta
 function limparTempoReal() {
 	escrever('tempo-real-nivel', '—');
 	escrever('tempo-real-distancia', '—');
@@ -1173,7 +1157,6 @@ function renderizarTempoReal(idCompartimento, linhas) {
 	atualizarGraficoTempoReal(c, linhas);
 }
 
-// linha do nível nas últimas leituras (a mais antiga à esquerda)
 function atualizarGraficoTempoReal(c, linhas) {
 	if (!temGraficos) return;
 	let pontosLinha = linhas.slice().reverse().map(function (l) {
@@ -1213,7 +1196,6 @@ function atualizarGraficoTempoReal(c, linhas) {
 	}
 }
 
-// aba escondida: as buscas param (atualizarTempoReal sai sem buscar); ao voltar, busca na hora
 document.addEventListener('visibilitychange', function () {
 	if (!document.hidden && tempoReal.timer != null) {
 		atualizarTempoReal();
@@ -1459,8 +1441,7 @@ async function atualizarTudo() {
 }
 
 
-// começa aqui (no fim do script, depois de todas as variáveis declaradas).
-// Sem login (sessionStorage vazio), validarSessao() (sessao.js) volta para o login.
+// começa aqui (no fim do script, depois de todas as variáveis declaradas)
 if (validarSessao()) {
 	atualizarTudo();
 	// atualiza a dash a cada 1 min (o sensor manda leitura a cada 15 min)

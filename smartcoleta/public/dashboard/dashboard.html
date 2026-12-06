@@ -16,7 +16,7 @@
 	<link rel="stylesheet" href="../css/dashboard.css">
 
 	<!-- defer: os scripts rodam depois que o HTML foi lido, nesta ordem.
-	  sessao.js primeiro (validarSessao e limparSessao), depois dashboard.js -->
+	  dados-exemplo.js primeiro (sai quando a dash ler o banco), depois dashboard.js -->
 	<script src="../js/sessao.js" defer></script>
 	<script src="../js/dashboard/dashboard.js" defer></script>
 </head>
@@ -235,7 +235,6 @@
 									<select class="filtro-bairro" id="select-ponto"
 										onchange="aoEscolherPonto()"></select>
 								</label>
-								<!-- todos os pontos: filtra pelo tipo de resíduo; um ponto: escolhe o compartimento -->
 								<label class="consulta-campo"><span id="consulta-rotulo-filtro">Tipo de resíduo</span>
 									<select class="filtro-bairro" id="select-compartimento"
 										onchange="renderizarConsultaResultado()"></select>
@@ -336,8 +335,6 @@
 							<ul class="diag-lista" id="diag-lista"></ul>
 						</div>
 
-						<!-- SENSOR EM TEMPO REAL: últimas leituras do compartimento escolhido
-						  (rota /dashboard/tempo-real, atualizada a cada poucos segundos) -->
 						<div class="card tempo-real" id="card-tempo-real">
 							<div class="card-cabecalho">
 								<h2 class="card-titulo">Sensor em tempo real</h2>
@@ -519,7 +516,6 @@
 							class="prioridade-num"></span></span></strong>
 				<span class="sensor-num">sensor <span class="sensor-num-valor"></span></span>
 			</div>
-			<!-- só na lista de todos os pontos: de qual ponto é o compartimento -->
 			<button class="link consulta-local" type="button" hidden><span class="consulta-local-rua"></span> · <span
 					class="consulta-local-bairro"></span> &rarr;</button>
 			<span class="nivel-celula"><span class="barra"

@@ -137,8 +137,6 @@ function leiturasDoDia(idPonto, data){
     return database.executar(instrucaoSql, [idPonto, data, data]);
 }
 
-// TEMPO REAL: as últimas 30 leituras do sensor de um compartimento, a mais nova primeiro.
-// O "ORDER BY fkSensor, dataHora" segue a chave primária da leitura (usa o índice).
 function tempoReal(idCompartimento){
     var instrucaoSql = `SELECT l.dataHora,
                TIMESTAMPDIFF(SECOND, l.dataHora, NOW()) AS segundosDesdeLeitura,
