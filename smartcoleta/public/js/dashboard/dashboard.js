@@ -774,7 +774,8 @@ function escolherBairro(nome) {
 
 
 // ==================================================================
-// EXPORTAR CSV e REPORTAR BUG (botões do topo)
+// EXPORTAR CSV (botão do menu lateral; "Reportar Problema" é um link
+// direto para a central de atendimento no Jira)
 // ==================================================================
 function celulaCSV(valor) {
 	let texto = valor == null ? '' : String(valor);
@@ -805,15 +806,6 @@ function exportarCSV() {
 	link.click();
 	link.remove();
 	URL.revokeObjectURL(link.href);
-}
-
-// abre o e-mail já preenchido com a página, a data e o navegador
-function reportarBug() {
-	let corpo = 'Descreva o problema:\n\n\n\n---\nPágina: ' + location.href +
-		'\nData e hora: ' + new Date().toLocaleString('pt-BR') +
-		'\nNavegador: ' + navigator.userAgent;
-	location.href = 'mailto:contato@smartcoleta.com.br?subject=' + encodeURIComponent('[Bug] Dashboard SmartColeta') +
-		'&body=' + encodeURIComponent(corpo);
 }
 
 

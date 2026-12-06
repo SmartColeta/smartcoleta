@@ -1539,7 +1539,7 @@ select {
 #indicador-critico .ver-todos, #indicador-atencao .ver-todos { color: #3E4A44; background-color: rgba(0,0,0,0.08); }
 #indicador-critico .ver-todos:hover, #indicador-atencao .ver-todos:hover { border-color: #3E4A44; }
 
-/* botões do menu lateral (Exportar CSV / Reportar bug) com a cara dos links */
+/* botão do menu lateral (Exportar CSV) com a cara dos links */
 .barra-link-botao {
 	width: 100%;
 	text-align: left;
