@@ -1248,7 +1248,10 @@ async function atualizarTudo() {
 }
 
 
-// começa aqui (no fim do script, depois de todas as variáveis declaradas)
-atualizarTudo();
-// atualiza a dash a cada 1 min (o sensor manda leitura a cada 15 min)
-setInterval(atualizarTudo, 60000);
+// começa aqui (no fim do script, depois de todas as variáveis declaradas).
+// Sem login (sessionStorage vazio), validarSessao() (sessao.js) volta para o login.
+if (validarSessao()) {
+	atualizarTudo();
+	// atualiza a dash a cada 1 min (o sensor manda leitura a cada 15 min)
+	setInterval(atualizarTudo, 60000);
+}

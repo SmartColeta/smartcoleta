@@ -1,15 +1,21 @@
-// sessão
+// sessão: o login grava e-mail, nome e prefeitura no sessionStorage.
+// Sem eles, volta para o login. Devolve true quando a sessão é válida.
 function validarSessao() {
     var email = sessionStorage.EMAIL_USUARIO;
     var nome = sessionStorage.NOME_USUARIO;
+    var idPrefeitura = sessionStorage.ID_PREFEITURA;
 
-    var b_usuario = document.getElementById("b_usuario");
-
-    if (email != null && nome != null) {
-        b_usuario.innerHTML = nome;
-    } else {
+    if (email == null || nome == null || idPrefeitura == null) {
         window.location = "../login.html";
+        return false;
     }
+
+    // nem toda página mostra o nome do usuário
+    var b_usuario = document.getElementById("b_usuario");
+    if (b_usuario) {
+        b_usuario.innerHTML = nome;
+    }
+    return true;
 }
 
 function limparSessao() {
