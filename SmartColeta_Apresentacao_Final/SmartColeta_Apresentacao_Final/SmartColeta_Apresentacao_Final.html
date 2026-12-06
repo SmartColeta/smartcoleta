@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartColeta · Monitoramento inteligente de lixeiras</title>
+<!-- Fontes: Archivo (títulos), DM Sans (texto, fonte da marca) e JetBrains Mono (detalhes) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   SMARTCOLETA · TEMA
+   Mude as cores e fontes aqui para mudar o deck inteiro.
+   Mistura escolhida: base creme e cards/prints (E), título grande
+   preto e verde (D), papel quadriculado (A), faixa de números (B)
+   e medidores de nível (C), tudo sem serifa e nas cores da marca.
+   =========================================== */
+:root {
+    --stage-bg: #dfe7e1;
+    --slide-bg: #FBFAF0;
+    --paper: #FBFAF0;
+    --white: #ffffff;
+    --ink: #0d1d14;
+    --ink-2: #33463b;
+    --mut: #66786d;
+    --g: #02925D;          /* verde principal da marca */
+    --g-deep: #00472A;     /* verde escuro da marca */
+    --lime: #62C540;       /* verde-limão do caminhão */
+    --mint: #F1F6F3;       /* fundo do site */
+    --tint: rgba(2,146,93,.06);
+    --tint-line: rgba(2,146,93,.22);
+    --warn: #E8A317;
+    --crit: #E04848;
+    --font-display: 'Archivo', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --ease: cubic-bezier(.16,1,.3,1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font-body); color: var(--ink); }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ===========================================
+   FUNDOS
+   =========================================== */
+.slide { background: var(--paper); }
+.bg-grid { background-color: var(--paper);
+    background-image: linear-gradient(rgba(2,146,93,.065) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(2,146,93,.065) 1px, transparent 1px);
+    background-size: 48px 48px; }
+.bg-white { background: #fff; }
+.bg-green { background: var(--g); color: #fff; }
+.bg-deep { background: var(--g-deep); color: #fff; }
+/* colunas finas do estilo suíço */
+.cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12,1fr);
+    column-gap: 24px; padding: 0 110px; pointer-events: none; }
+.cols i { border-left: 1px solid #e6ede8; border-right: 1px solid #e6ede8; }
+
+/* ===========================================
+   TIPOGRAFIA
+   =========================================== */
+.pad { position: absolute; inset: 0; padding: 86px 110px 110px; }
+.eyebrow { display: flex; align-items: center; gap: 16px; font: 700 24px var(--font-body);
+    letter-spacing: .16em; text-transform: uppercase; color: var(--g); }
+.eyebrow svg { width: 46px; height: 30px; flex: none; }
+.bg-green .eyebrow, .bg-deep .eyebrow { color: var(--lime); }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.035em; }
+h2 { font-weight: 800; font-size: 84px; line-height: .98; margin-top: 22px; }
+h2 .g, h1 .g, .g { color: var(--g); }
+.bg-green h2 .g, .bg-deep h2 .g { color: var(--lime); }
+.lead { font: 400 34px/1.4 var(--font-body); color: var(--ink-2); margin-top: 26px; max-width: 1100px; }
+.bg-green .lead, .bg-deep .lead { color: #e3f3ea; }
+.mono { font-family: var(--font-mono); }
+b, strong { font-weight: 700; }
+
+/* ===========================================
+   COMPONENTES (cards, pílulas, moldura de navegador)
+   =========================================== */
+.card { background: var(--tint); border: 1.5px solid var(--tint-line); border-radius: 18px; padding: 34px 36px; }
+.card.white { background: #fff; }
+.card h3 { font-size: 38px; font-weight: 800; line-height: 1.05; }
+.card p { font-size: 26px; line-height: 1.4; color: var(--ink-2); margin-top: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 26px; border-radius: 100px;
+    border: 1.5px solid var(--tint-line); background: #fff; font: 700 22px var(--font-body); color: var(--g-deep); }
+.pill i { width: 12px; height: 12px; border-radius: 50%; background: var(--g); }
+.pill.solid { background: var(--g); color: #fff; border-color: var(--g); }
+.pill.solid i { background: var(--lime); }
+.num-badge { width: 60px; height: 60px; border-radius: 50%; background: var(--g); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font: 800 28px var(--font-display); flex: none; }
+
+.browser { border-radius: 16px; overflow: hidden; background: #fff; border: 1.5px solid var(--tint-line);
+    box-shadow: 0 30px 70px rgba(0,71,42,.13); }
+.browser .bar { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 18px;
+    background: #f1f5ef; border-bottom: 1px solid #e1e9dd; }
+.browser .bar i { width: 13px; height: 13px; border-radius: 50%; background: #cfd9cc; }
+.browser .bar span { margin-left: 14px; font: 500 16px var(--font-mono); color: var(--mut); }
+.browser img { display: block; width: 100%; }
+
+/* botão de link (abre outra aba) */
+.btn { display:inline-flex; align-items:center; gap:14px; padding:20px 34px; border-radius:100px; background:var(--g); color:#fff;
+    font:700 26px var(--font-body); text-decoration:none; box-shadow:0 14px 30px rgba(2,146,93,.28); transition:transform .2s ease, background .2s ease; }
+.btn:hover { transform:translateY(-2px); background:var(--g-deep); }
+.btn svg { width:24px; height:24px; flex:none; }
+.btn img { width:30px; height:30px; flex:none; background:#fff; border-radius:8px; padding:3px; }
+.btn.jira { background:#1868DB; box-shadow:0 14px 30px rgba(24,104,219,.28); }
+.btn.jira:hover { background:#0F4FAE; }
+
+/* medidor de nível (barra com marcas de atenção e crítico) */
+.gauge { position: relative; height: 22px; border-radius: 11px; background: #e4ece6; overflow: visible; }
+.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 11px;
+    transition: width 1.6s var(--ease) .4s; }
+.slide.visible .gauge .fill { width: var(--w); }
+.gauge .tick { position: absolute; top: -6px; bottom: -6px; width: 3px; border-radius: 2px; }
+
+/* rodapé de cada slide (o número é preenchido pelo JS) */
+.foot { position: absolute; left: 110px; right: 110px; bottom: 44px; display: flex; justify-content: space-between;
+    align-items: center; font: 500 19px var(--font-body); color: var(--mut); z-index: 5; }
+.foot .brand { display: flex; align-items: center; gap: 12px; font: 800 20px var(--font-display); color: var(--g-deep); letter-spacing: -.01em; }
+.foot .brand img { height: 30px; }
+.foot .stages { display: flex; gap: 8px; }
+.foot .stages span { padding: 6px 16px; border-radius: 100px; font: 600 17px var(--font-body); color: var(--mut); border: 1.5px solid transparent; }
+.foot .stages span.on { background: var(--g); color: #fff; }
+.bg-green .foot .stages span, .bg-deep .foot .stages span { color: #cdeedb; }
+.bg-green .foot .stages span.on, .bg-deep .foot .stages span.on { background: #fff; color: var(--g-deep); }
+.bg-green .foot, .bg-deep .foot { color: #bfe3cf; }
+.bg-green .foot .brand, .bg-deep .foot .brand { color: #fff; }
+
+/* ===========================================
+   ANIMAÇÕES DE ENTRADA
+   Disparadas pela classe .visible no slide ativo
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(30px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.reveal.left { transform: translateX(-40px); }
+.reveal.right { transform: translateX(40px); }
+.reveal.zoom { transform: scale(.94); }
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: .1s; } .slide.visible .d2 { transition-delay: .2s; }
+.slide.visible .d3 { transition-delay: .32s; } .slide.visible .d4 { transition-delay: .44s; }
+.slide.visible .d5 { transition-delay: .56s; } .slide.visible .d6 { transition-delay: .68s; }
+.slide.visible .d7 { transition-delay: .8s; }
+.wipe { clip-path: inset(100% 0 0 0); transition: clip-path 1s cubic-bezier(.7,0,.2,1); }
+.slide.visible .wipe { clip-path: inset(0 0 0 0); }
+
+/* ===========================================
+   CHROME FORA DO PALCO (progresso e edição)
+   =========================================== */
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--g); z-index: 999; transition: width .4s var(--ease); }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 18px; left: 18px; z-index: 10001; opacity: 0; pointer-events: none;
+    transition: opacity .3s ease; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--g); color: #fff;
+    font: 700 14px var(--font-body); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--crit); }
+
+/* ===========================================
+   CRONÔMETRO DA APRESENTAÇÃO (tecla T)
+   Fica fora do palco, no canto superior direito. Meta: 12 minutos.
+   =========================================== */
+.timer { position: fixed; top: 16px; right: 16px; z-index: 10001; display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px 8px 12px; border-radius: 100px; background: rgba(13,29,20,.86); color: #fff;
+    font: 700 20px var(--font-mono); letter-spacing: .02em; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
+.timer.show { opacity: 1; transform: none; }
+.timer i { width: 12px; height: 12px; border-radius: 50%; background: var(--lime); }
+.timer.running i { animation: timer-pulse 1s ease-in-out infinite; }
+.timer.paused i { background: #9aa7a0; }
+.timer.paused span { opacity: .6; }
+.timer.warn { background: rgba(160,110,0,.92); }
+.timer.over { background: rgba(190,40,40,.94); }
+.timer small { font: 600 13px var(--font-body); opacity: .75; }
+@keyframes timer-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .timer.running i { animation: none; } }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); outline-offset: 4px; cursor: text; }
+
+
+/* ===========================================
+   SLIDES DE ZOOM (diagrama técnico e DER)
+   =========================================== */
+.s-zoom .cap { position:absolute; left:110px; top:86px; width:570px; }
+.s-zoom .cap h2 { font-size:66px; }
+.s-zoom .cap ul { list-style:none; margin-top:44px; display:flex; flex-direction:column; gap:18px; }
+.s-zoom .cap li { font:500 29px/1.35 var(--font-body); color:var(--ink-2); padding-left:34px; position:relative; }
+.s-zoom .cap li:before { content:''; position:absolute; left:0; top:14px; width:14px; height:14px; border-radius:50%; background:var(--g); }
+.zf { position:absolute; left:720px; top:150px; width:1090px; height:820px; border-radius:22px; overflow:hidden;
+      background:#fff; border:1.5px solid var(--tint-line); box-shadow:0 30px 70px rgba(0,71,42,.12); }
+.zf img { position:absolute; left:0; top:0; max-width:none; max-height:none; transform-origin:0 0;
+          transform:var(--t0); transition:transform 1.5s var(--ease) .3s; }
+.slide.visible .zf img { transform:var(--t1); }
+
+</style>
+</head>
+<body>
+<div class="edit-hotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" title="Editar textos (E)">Editar (E)</button>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<!-- =====================================================
+     01 · CAPA
+     ===================================================== -->
+<section data-stage="G" class="slide bg-white s-cover" data-title="Capa">
+  <style>
+    .s-cover .blk { position:absolute; right:110px; top:150px; width:640px; height:930px; background:var(--g); }
+    .s-cover .sq { position:absolute; right:110px; top:150px; width:170px; height:170px; background:var(--g-deep); }
+    .s-cover .circ { position:absolute; right:560px; top:690px; width:300px; height:300px; border-radius:50%; background:var(--lime); mix-blend-mode:multiply; }
+    .s-cover .tag { position:absolute; right:150px; top:205px; font:800 22px var(--font-display); color:#fff; letter-spacing:.18em; text-align:right; line-height:1.55; }
+    .s-cover .masc { position:absolute; right:170px; bottom:0; height:760px; }
+    .s-cover .top { position:absolute; left:110px; right:110px; top:62px; display:flex; justify-content:space-between; align-items:center; }
+    .s-cover .top .b { display:flex; align-items:center; gap:16px; font:800 30px var(--font-display); color:var(--g-deep); letter-spacing:-.01em; }
+    .s-cover .top img { height:54px; }
+    .s-cover h1 { position:absolute; left:100px; top:265px; font-weight:900; font-size:236px; line-height:.86; letter-spacing:-.055em; }
+    .s-cover .sub { position:absolute; left:110px; top:720px; width:780px; font:500 40px/1.32 var(--font-body); }
+    .s-cover .meta { position:absolute; left:110px; bottom:74px; display:flex; gap:14px; }
+  </style>
+  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="blk wipe"></div><div class="sq wipe d2"></div>
+  <div class="circ reveal zoom d3"></div>
+  <div class="tag reveal d3">MONITORAMENTO<br>DE LIXEIRAS</div>
+  <img class="masc reveal d4" src="assets/mascote-tablet.png" alt="Mascote SmartColeta">
+  <div class="top reveal"><div class="b"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pill"><i></i>Coleta inteligente, cidades mais eficientes</span></div>
+  <h1 class="reveal d1">Smart<br><span class="g">Coleta</span></h1>
+  <p class="sub reveal d2">Monitoramento inteligente de lixeiras para pequenas prefeituras.</p>
+  <div class="meta reveal d3"><span class="pill solid"><i></i>Sensor em cada compartimento</span><span class="pill">Rota por prioridade</span></div>
+</section>
+
+<!-- =====================================================
+     02 · OBJETIVO (o G do GROW)
+     ===================================================== -->
+<section data-stage="G" class="slide bg-white s-goal" data-title="Objetivo">
+  <style>
+    .s-goal h1 { position:absolute; left:100px; top:300px; font-size:132px; font-weight:900; line-height:.92; letter-spacing:-.055em; }
+    .s-goal .metas { position:absolute; left:110px; right:110px; top:700px; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+    .s-goal .card { background:#fff; display:flex; gap:26px; align-items:center; padding:34px 36px; }
+    .s-goal .ico { flex:none; width:84px; height:84px; border-radius:22px; background:var(--g); display:flex; align-items:center; justify-content:center; }
+    .s-goal .ico svg { width:46px; height:46px; stroke:#fff; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+    .s-goal .card h3 { font-size:34px; }
+  </style>
+  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pad"><div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Objetivo</div></div>
+  <h1 class="reveal d1">Coletar o que precisa,<br><span class="g">quando precisa</span>.</h1>
+  <div class="metas">
+    <div class="card reveal d2"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19h4l3-14h2l3 14h4"/><path d="M12 9v2M12 14v2"/></svg></div><h3>Menos quilômetros rodados</h3></div>
+    <div class="card reveal d3"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 13H6.2z"/><path d="M3 7h18M9 7V4h6v3"/><path d="M10 11v5M14 11v5"/></svg></div><h3>Nenhuma lixeira transbordando</h3></div>
+    <div class="card reveal d4"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Rota decidida com dados</h3></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     03 · APRESENTANDO A SMARTCOLETA
+     ===================================================== -->
+<section data-stage="G" class="slide bg-green s-brand" data-title="SmartColeta">
+  <style>
+    .s-brand .logo-box { position:absolute; left:110px; top:250px; width:300px; height:300px; border-radius:40px; background:#fff; display:flex; align-items:center; justify-content:center; }
+    .s-brand .logo-box img { width:230px; }
+    .s-brand h1 { position:absolute; left:100px; top:610px; font-size:150px; font-weight:900; letter-spacing:-.055em; line-height:.9; color:#fff; }
+    .s-brand h1 span { color:var(--lime); }
+    .s-brand .sub { position:absolute; left:110px; top:800px; width:900px; font:500 40px/1.3 var(--font-body); color:#e3f3ea; }
+    .s-brand .masc { position:absolute; right:120px; bottom:0; height:820px; }
+    .s-brand .ring { position:absolute; right:40px; top:120px; width:760px; height:760px; border-radius:50%; border:3px dashed rgba(255,255,255,.3); }
+  </style>
+  <div class="ring reveal zoom d1"></div>
+  <div class="pad"><div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Nossa proposta</div></div>
+  <div class="logo-box reveal zoom d1"><img src="assets/logo.png" alt="Logo SmartColeta"></div>
+  <h1 class="reveal d2">Smart<span>Coleta</span></h1>
+  <p class="sub reveal d3">Monitoramento inteligente de lixeiras para pequenas prefeituras.</p>
+  <img class="masc reveal d3" src="assets/mascote-lixeira.png" alt="Mascote sobre a lixeira">
+</section>
+
+<!-- =====================================================
+     04 · EQUIPE: FUNÇÃO DE CADA UM (entrada estilo Power Rangers)
+     Cada integrante "chega" de perto da câmera, um por vez, com um clarão.
+     ===================================================== -->
+<section data-stage="G" class="slide bg-green s-team" data-title="Equipe">
+  <style>
+    .s-team { overflow:hidden; }
+    .s-team .rays { position:absolute; left:50%; top:62%; width:3000px; height:3000px; margin:-1500px 0 0 -1500px;
+      background:repeating-conic-gradient(rgba(255,255,255,.07) 0 6deg, transparent 6deg 18deg); opacity:0; transform:scale(.6) rotate(-20deg);
+      transition:opacity 1.2s ease, transform 2.4s var(--ease); }
+    .slide.visible.s-team .rays { opacity:1; transform:none; }
+    .s-team .pad { padding-top:70px; }
+    .s-team h2 { color:#fff; font-size:76px; }
+    .s-team .row { position:absolute; left:90px; right:90px; top:270px; display:grid; grid-template-columns:repeat(5,1fr); gap:26px; perspective:1200px; }
+    .s-team .m { position:relative; height:560px; border-radius:26px; background:#fff; overflow:hidden; text-align:center;
+      box-shadow:0 30px 60px rgba(0,40,20,.35); opacity:0; transform:scale(2.6) translateY(60px); filter:blur(14px);
+      transition:opacity .35s ease, transform .75s cubic-bezier(.2,1.35,.4,1), filter .6s ease; }
+    .slide.visible.s-team .m { opacity:1; transform:none; filter:none; }
+    .slide.visible.s-team .m:nth-child(1) { transition-delay:.3s; }
+    .slide.visible.s-team .m:nth-child(2) { transition-delay:.85s; }
+    .slide.visible.s-team .m:nth-child(3) { transition-delay:1.4s; }
+    .slide.visible.s-team .m:nth-child(4) { transition-delay:1.95s; }
+    .slide.visible.s-team .m:nth-child(5) { transition-delay:2.5s; }
+    /* clarão branco quando o integrante "pousa" */
+    .s-team .m:after { content:''; position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+    .slide.visible.s-team .m:after { animation:flash .7s ease-out both; }
+    .slide.visible.s-team .m:nth-child(1):after { animation-delay:.55s; }
+    .slide.visible.s-team .m:nth-child(2):after { animation-delay:1.1s; }
+    .slide.visible.s-team .m:nth-child(3):after { animation-delay:1.65s; }
+    .slide.visible.s-team .m:nth-child(4):after { animation-delay:2.2s; }
+    .slide.visible.s-team .m:nth-child(5):after { animation-delay:2.75s; }
+    @keyframes flash { 0% { opacity:.95; } 100% { opacity:0; } }
+    .s-team .band { height:190px; background:var(--c); position:relative; }
+    /* ===== Materiais: cada card tem a cor e o "material" de um tipo de resíduo =====
+       papel (azul) · radioativo (roxo) · orgânico (marrom) · metal (amarelo) · vidro (vermelho) */
+    .s-team .band:before, .s-team .band:after { content:''; position:absolute; inset:0; pointer-events:none; }
+    .s-team .band svg { position:absolute; right:18px; top:16px; width:62px; height:62px; opacity:.5; }
+
+    /* papel: fibras, pauta e canto dobrado */
+    .s-team .papel { --c:#1E6FD9; --ct:#fff; }
+    .s-team .papel .band { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 2px, transparent 2px 26px), #1E6FD9; }
+    .s-team .papel .band:after { left:auto; bottom:auto; width:54px; height:54px;
+      background:linear-gradient(225deg, #0b3a73 0 50%, #e8f0fb 50% 100%); box-shadow:-4px 4px 10px rgba(0,0,0,.25); border-bottom-left-radius:6px; }
+    .s-team .papel { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), #fff; }
+
+    /* radioativo: aura roxa pulsando, símbolo de radiação e brilho */
+    .s-team .radio { --c:#9B30FF; --ct:#fff; }
+    .s-team .radio .band { background:radial-gradient(circle at 50% 120%, #E3B5FF 0, #B45CFF 30%, #7A12E0 70%, #4B0A8F 100%); }
+    .s-team .radio .band:before { background:repeating-radial-gradient(circle at 50% 120%, rgba(255,255,255,.16) 0 3px, transparent 3px 22px); animation:ondas 2.4s linear infinite; }
+    @keyframes ondas { to { background-position:0 -25px; } }
+    .slide.visible.s-team .radio { animation:aura 2.2s ease-in-out 1.3s infinite; }
+    @keyframes aura { 0%,100% { box-shadow:0 0 30px 6px rgba(168,60,255,.55), 0 30px 60px rgba(0,40,20,.35); }
+                      50% { box-shadow:0 0 60px 16px rgba(190,90,255,.85), 0 30px 60px rgba(0,40,20,.35); } }
+    .s-team .radio img { box-shadow:0 0 0 4px #B45CFF, 0 0 30px 6px rgba(180,92,255,.8); }
+    .s-team .radio .band svg { opacity:.75; filter:drop-shadow(0 0 8px #F0D6FF); animation:gira 10s linear infinite; }
+    @keyframes gira { to { transform:rotate(360deg); } }
+
+    /* orgânico: terra com grãos e folhinhas */
+    .s-team .organico { --c:#7A4A21; --ct:#fff; }
+    .s-team .organico .band { background:
+      radial-gradient(circle at 20% 30%, rgba(40,20,5,.55) 0 4px, transparent 5px),
+      radial-gradient(circle at 70% 60%, rgba(160,110,60,.6) 0 3px, transparent 4px),
+      radial-gradient(circle at 45% 80%, rgba(40,20,5,.5) 0 5px, transparent 6px),
+      radial-gradient(circle at 85% 20%, rgba(170,120,70,.55) 0 3px, transparent 4px);
+      background-size:46px 46px, 38px 38px, 58px 58px, 30px 30px; background-color:#7A4A21; }
+    .s-team .organico .band:before { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode:multiply; }
+    .s-team .organico .band svg { opacity:.85; }
+
+    /* metal: aço escovado amarelo, rebites e reflexo passando */
+    .s-team .metal { --c:#E0A800; --ct:#3a2a00; }
+    .s-team .metal .band { background:
+      radial-gradient(circle at 16px 16px, #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      radial-gradient(circle at calc(100% - 16px) 16px, #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      radial-gradient(circle at 16px calc(100% - 16px), #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #fff6c8 0 3px, #8a6a00 4px 7px, transparent 8px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 1px, rgba(0,0,0,.08) 1px 3px, rgba(255,255,255,.05) 3px 5px),
+      linear-gradient(180deg, #FFE27A 0%, #E0A800 45%, #B88A00 55%, #F2C94C 100%); }
+    .s-team .metal .band:after { background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.75) 48%, transparent 60%); transform:translateX(-120%); }
+    .slide.visible.s-team .metal .band:after { animation:brilho 3.2s ease-in-out 2.4s infinite; }
+    @keyframes brilho { 0% { transform:translateX(-120%); } 45%,100% { transform:translateX(120%); } }
+    .s-team .metal img { border-color:#F2C94C; box-shadow:0 0 0 3px #8a6a00; }
+
+    /* vidro: translúcido, com reflexos e brilho de garrafa */
+    .s-team .vidro { --c:#E53935; --ct:#fff; background:linear-gradient(160deg, #ffffff 0%, #fff3f3 55%, #ffe3e3 100%); }
+    .s-team .vidro .band { background:linear-gradient(135deg, rgba(255,120,110,.95) 0%, rgba(229,57,53,.92) 40%, rgba(160,20,20,.95) 100%); }
+    .s-team .vidro .band:before { background:
+      linear-gradient(115deg, transparent 18%, rgba(255,255,255,.55) 19%, rgba(255,255,255,.15) 27%, transparent 28%),
+      linear-gradient(115deg, transparent 33%, rgba(255,255,255,.35) 34%, transparent 37%),
+      radial-gradient(ellipse at 80% 10%, rgba(255,255,255,.6), transparent 40%); }
+    .s-team .vidro .band:after { inset:10px; border-radius:14px; border:2px solid rgba(255,255,255,.45); box-shadow:inset 0 0 24px rgba(255,255,255,.35); }
+    .s-team .vidro img { border-color:rgba(255,255,255,.9); box-shadow:0 0 0 3px rgba(229,57,53,.45), inset 0 0 20px rgba(255,255,255,.6); }
+    .s-team .vidro .role { background:linear-gradient(180deg, #ff6f68, #d32f2f); box-shadow:inset 0 1px 0 rgba(255,255,255,.6); }
+    .s-team .m img { position:relative; width:220px; height:220px; margin-top:-130px; border-radius:50%; object-fit:cover; border:8px solid #fff; background:#dff0e3; }
+    .s-team .m b { display:block; margin-top:18px; font:900 44px/1 var(--font-display); letter-spacing:-.03em; text-transform:uppercase; color:var(--ink); }
+    .s-team .m .full { display:block; margin-top:8px; font:500 17px var(--font-body); color:var(--mut); padding:0 14px; }
+    .s-team .m .roles { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; padding:0 16px; }
+    .s-team .m .role { display:inline-block; padding:9px 16px; border-radius:100px; background:var(--c); color:var(--ct, #fff); font:800 20px var(--font-body); }
+    .s-team .mission { position:absolute; left:90px; right:90px; top:880px; display:flex; gap:30px; align-items:center; color:#fff;
+      opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s var(--ease); }
+    .slide.visible.s-team .mission { opacity:1; transform:none; transition-delay:3.3s; }
+    .s-team .mission b { font:800 22px var(--font-body); letter-spacing:.14em; color:var(--lime); flex:none; }
+    .s-team .mission p { font:500 27px/1.4 var(--font-body); color:#e3f3ea; }
+    @media (prefers-reduced-motion: reduce) { .s-team .m { filter:none; transform:none; } .slide.visible.s-team .m:after, .slide.visible.s-team .radio, .s-team .radio .band:before, .s-team .radio .band svg, .slide.visible.s-team .metal .band:after { animation:none; } }
+  </style>
+  <div class="rays"></div>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Quem somos</div>
+    <h2 class="reveal d1">Time <span class="g">SmartColeta</span></h2>
+  </div>
+  <div class="row">
+    <div class="m papel"><div class="band"></div><img src="assets/eq-davi.jpg" alt="Davi"><b>Davi</b><span class="full">Davi Borges Taioque</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Virtualização</span></span></div>
+    <div class="m radio"><div class="band"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="9" fill="#fff"/><g fill="#fff"><path d="M50 38 L34 10 A44 44 0 0 1 66 10 Z"/><path d="M60.4 56 L92.8 56 A44 44 0 0 1 76.8 83.7 Z"/><path d="M39.6 56 L23.2 83.7 A44 44 0 0 1 7.2 56 Z"/></g></svg></div><img src="assets/eq-fernando.jpg" alt="Fernando"><b>Fernando</b><span class="full">Fernando Mateus Santos</span><span class="roles"><span class="role">Back-end</span><span class="role">Validações</span><span class="role">Dados</span><span class="role">Dashboard</span></span></div>
+    <div class="m organico"><div class="band"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" fill="#9BD86A"/><path d="M2 21c0-3 1.9-5.4 5.1-6" stroke="#9BD86A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><img src="assets/eq-marcos.jpg" alt="Marcos"><b>Marcos</b><span class="full">Marcos Vinicius Miguel Ferreira</span><span class="roles"><span class="role">Design</span><span class="role">Documentação</span></span></div>
+    <div class="m metal"><div class="band"></div><img src="assets/eq-paulo.jpg" alt="Paulo"><b>Paulo</b><span class="full">Paulo Vinicius Paulino de Araujo</span><span class="roles"><span class="role">Front-end</span><span class="role">Experiência do usuário</span><span class="role">API</span></span></div>
+    <div class="m vidro"><div class="band"></div><img src="assets/eq-viviane.jpg" alt="Viviane"><b>Viviane</b><span class="full">Viviane Meira Marques</span><span class="roles"><span class="role">Banco de dados</span><span class="role">Back-end</span></span></div>
+  </div>
+  <div class="mission"><b>MISSÃO</b><p>Transformar a coleta de resíduos em um processo mais inteligente, eficiente e sustentável por meio da tecnologia, auxiliando pequenos municípios na otimização de recursos.</p></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     05 · O PROBLEMA: GIF DA ROTA FIXA
+     O caminhão passa em todas as lixeiras, cheias ou vazias.
+     ===================================================== -->
+<section data-stage="R" class="slide bg-white s-gif" data-title="Rota fixa">
+  <style>
+    .s-gif .pad { padding-top:70px; }
+    .s-gif h2 { font-size:60px; }
+    .s-gif .gif { position:absolute; left:160px; top:248px; width:1600px; height:700px; border-radius:22px; overflow:hidden;
+      border:1.5px solid var(--tint-line); box-shadow:0 30px 70px rgba(0,71,42,.14); }
+    .s-gif .gif img { display:block; width:1600px; height:700px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>O problema</div>
+    <h2 class="reveal d1">Rota fixa, sem saber quanto lixo há em <span class="g">cada lixeira</span>.</h2>
+  </div>
+  <div class="gif reveal zoom d2"><img data-restart src="assets/problema-rota-fixa.gif" alt="Animação: o caminhão de rota fixa para nas cinco lixeiras, mas só duas estavam cheias"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     06 · CONTEXTO: o Brasil e o lixo
+     ===================================================== -->
+<section data-stage="R" class="slide bg-grid s-ctx" data-title="Contexto">
+  <style>
+    .s-ctx h2 { font-size:104px; width:860px; }
+    .s-ctx .photos { position:absolute; right:110px; top:86px; width:860px; height:860px; }
+    .s-ctx .ph { position:absolute; border-radius:22px; overflow:hidden; border:8px solid #fff; box-shadow:0 24px 50px rgba(0,71,42,.18); }
+    .s-ctx .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+    .s-ctx .p1 { left:0; top:30px; width:470px; height:360px; transform:rotate(-3deg); }
+    .s-ctx .p2 { right:0; top:0; width:360px; height:470px; transform:rotate(3deg); }
+    .s-ctx .p3 { left:60px; bottom:20px; width:340px; height:430px; transform:rotate(2deg); }
+    .s-ctx .p4 { right:20px; bottom:40px; width:440px; height:300px; transform:rotate(-2deg); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Contexto</div>
+    <h2 class="reveal d1">O Brasil está entre os <span class="g">países que mais produzem</span> lixo no mundo.</h2>
+    <p class="lead reveal d2" style="width:800px">E nas cidades pequenas, a coleta ainda passa sem saber o que encontra.</p>
+  </div>
+  <div class="photos">
+    <div class="ph p1 reveal d2"><img src="assets/lixo-1.jpg" alt="Contêiner transbordando na calçada"></div>
+    <div class="ph p2 reveal d3"><img src="assets/lixo-2.jpg" alt="Lixeira cheia na rua"></div>
+    <div class="ph p3 reveal d4"><img src="assets/lixo-3.jpg" alt="Lixeira com sacos acumulados"></div>
+    <div class="ph p4 reveal d5"><img src="assets/lixo-4.jpg" alt="Contêineres cheios"></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     07 · QUAL É O PROBLEMA ATUAL (faixa de números)
+     ===================================================== -->
+<section data-stage="R" class="slide bg-grid s-nums" data-title="O problema">
+  <style>
+    .s-nums .band { position:absolute; left:0; right:0; bottom:0; height:470px; background:var(--g-deep); display:grid; grid-template-columns:repeat(3,1fr); }
+    .s-nums .band div { padding:70px 110px 0; border-right:3px solid rgba(98,197,64,.35); color:#fff; }
+    .s-nums .band div:last-child { border:0; }
+    .s-nums .band b { display:block; font:900 150px/1 var(--font-display); letter-spacing:-.05em; color:var(--lime); }
+    .s-nums .band small { display:block; margin-top:22px; font:500 32px/1.35 var(--font-body); color:#e3f3ea; max-width:440px; }
+    .s-nums .masc { position:absolute; right:110px; top:70px; height:420px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Qual é o problema atual?</div>
+    <h2 class="reveal d1" style="width:1250px">A maior parte do lixo<br>não chega ao <span class="g">destino certo</span>.</h2>
+  </div>
+  <img class="masc reveal d2" src="assets/mascote-pensando.png" alt="Mascote pensativo">
+  <div class="band">
+    <div class="reveal d2"><b>81 mi</b><small>de toneladas de resíduos geradas no Brasil em 2024</small></div>
+    <div class="reveal d3"><b>45%</b><small>têm a destinação correta</small></div>
+    <div class="reveal d4"><b>15%</b><small>sequer são coletados</small></div>
+  </div>
+</section>
+
+<!-- =====================================================
+     08 · QUEM SOFRE?
+     ===================================================== -->
+<section data-stage="R" class="slide bg-grid s-who" data-title="Quem sofre">
+  <style>
+    .s-who .grid4 { position:absolute; left:110px; right:110px; top:370px; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; }
+    .s-who .card { height:520px; display:flex; flex-direction:column; background:#fff; }
+    .s-who .ico { width:92px; height:92px; border-radius:24px; background:var(--tint); border:1.5px solid var(--tint-line); display:flex; align-items:center; justify-content:center; margin-bottom:34px; }
+    .s-who .ico svg { width:50px; height:50px; stroke:var(--g); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+    .s-who ul { list-style:none; margin-top:22px; }
+    .s-who li { font:500 27px/1.3 var(--font-body); color:var(--ink-2); padding:12px 0; border-top:1px solid var(--tint-line); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Quem sofre?</div>
+    <h2 class="reveal d1">Lixeira cheia afeta <span class="g">a cidade inteira</span>.</h2>
+  </div>
+  <div class="grid4">
+    <div class="card reveal d2"><div class="ico"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg></div><h3>Sustentabilidade</h3><ul><li>Queimadas</li><li>Descarte irregular</li><li>Poluição</li></ul></div>
+    <div class="card reveal d3"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></svg></div><h3>Periferia</h3><ul><li>Déficit de atendimento</li><li>Falta de priorização</li></ul></div>
+    <div class="card reveal d4"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M12 9v5M9.5 11.5h5"/></svg></div><h3>Saúde pública</h3><ul><li>Pestes</li><li>Aedes aegypti</li><li>Infecções</li></ul></div>
+    <div class="card reveal d5"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01"/></svg></div><h3>Prefeituras</h3><ul><li>Gasto com combustível</li><li>Manutenção da frota</li><li>Sucateamento</li></ul></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     09 · CUSTO REAL: Campo Novo de Rondônia
+     ===================================================== -->
+<section data-stage="R" class="slide bg-grid s-cost" data-title="Custo real">
+  <style>
+    .s-cost .chart { position:absolute; left:110px; top:420px; width:1080px; height:470px; display:flex; align-items:flex-end; gap:18px; border-bottom:3px solid var(--ink); padding:0 10px; }
+    .s-cost .bar { flex:1; position:relative; height:0; background:#9fd9bd; border-radius:10px 10px 0 0; transition:height 1.2s var(--ease); }
+    .s-cost .bar.hot { background:var(--g-deep); }
+    .slide.visible.s-cost .bar { height:var(--h); }
+    .s-cost .bar b { position:absolute; top:-40px; left:0; right:0; text-align:center; font:700 22px var(--font-body); color:var(--ink-2); }
+    .s-cost .bar.hot b { color:var(--g-deep); font-weight:800; }
+    .s-cost .bar span { position:absolute; bottom:-44px; left:-10px; right:-10px; text-align:center; font:500 19px var(--font-body); color:var(--mut); }
+    .s-cost .unit { position:absolute; left:110px; top:370px; font:600 22px var(--font-body); color:var(--mut); }
+    .s-cost .side { position:absolute; right:110px; top:300px; width:540px; display:flex; flex-direction:column; gap:18px; }
+    .s-cost .side .card { padding:26px 30px; }
+    .s-cost .side .card p { margin-top:8px; font-size:24px; }
+    .s-cost .side .card { background:#fff; }
+    .s-cost .side b.big { display:block; font:900 56px/1 var(--font-display); letter-spacing:-.045em; color:var(--g); }
+    .s-cost .side .card.hot { background:var(--g-deep); border-color:var(--g-deep); }
+    .s-cost .side .card.hot b.big { color:var(--lime); }
+    .s-cost .side .card.hot p { color:#e3f3ea; }
+    .s-cost .side .card.save { background:var(--lime); border-color:var(--lime); }
+    .s-cost .side .card.save b.big { color:var(--g-deep); font-size:44px; }
+    .s-cost .side .card.save p { color:var(--g-deep); font-weight:600; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Custo real · estudo de caso</div>
+    <h2 class="reveal d1">Campo Novo de Rondônia</h2>
+    <p class="lead reveal d2">Gasto mensal com combustível da coleta, de dez/2023 a nov/2024.</p>
+  </div>
+  <div class="unit reveal d2">R$ mil por mês</div>
+  <div class="chart reveal d2">
+    <div class="bar" style="--h:36.6%"><b>4,5</b><span>dez/23</span></div>
+    <div class="bar" style="--h:48%"><b>5,9</b><span>jan</span></div>
+    <div class="bar" style="--h:37.4%"><b>4,6</b><span>fev</span></div>
+    <div class="bar" style="--h:43.9%"><b>5,4</b><span>mar</span></div>
+    <div class="bar" style="--h:32.5%"><b>4,0</b><span>abr</span></div>
+    <div class="bar" style="--h:41.5%"><b>5,1</b><span>mai</span></div>
+    <div class="bar" style="--h:22%"><b>2,7</b><span>jun</span></div>
+    <div class="bar" style="--h:61.8%"><b>7,6</b><span>jul</span></div>
+    <div class="bar" style="--h:50.4%"><b>6,2</b><span>ago</span></div>
+    <div class="bar hot" style="--h:95.9%"><b>11,8</b><span>set</span></div>
+    <div class="bar hot" style="--h:100%"><b>12,3</b><span>out</span></div>
+    <div class="bar hot" style="--h:88.6%"><b>10,9</b><span>nov/24</span></div>
+  </div>
+  <div class="side">
+    <div class="card reveal right d3"><b class="big">R$ 80.907,72</b><p>em combustível em 12 meses, com 2 caminhões de coleta</p></div>
+    <div class="card hot reveal right d4"><b class="big">43,2%</b><p>do gasto do ano saiu só em setembro, outubro e novembro de 2024</p></div>
+    <div class="card save reveal right d5"><b class="big">R$ 4.045 a R$ 12.136</b><p>por ano a menos em combustível, com uma redução de 5% a 15%</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     10 · DIVISOR: COMO GARANTIMOS A OPERAÇÃO
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-div" data-title="Como trabalhamos">
+  <style>
+    .s-div .n { position:absolute; left:110px; top:190px; font:900 300px/1 var(--font-display); color:var(--g); letter-spacing:-.06em; }
+    .s-div h2 { position:absolute; left:110px; top:520px; font-size:140px; font-weight:900; letter-spacing:-.055em; line-height:.9; width:1000px; }
+    .s-div .lead { position:absolute; left:110px; top:820px; width:900px; }
+    .s-div .blk { position:absolute; right:110px; top:0; width:600px; height:1080px; background:var(--g); }
+    .s-div .blk2 { position:absolute; right:110px; bottom:0; width:220px; height:220px; background:var(--g-deep); }
+    .s-div .masc { position:absolute; right:150px; top:300px; width:520px; }
+  </style>
+  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="blk wipe"></div><div class="blk2 wipe d2"></div>
+  <div class="n reveal">01</div>
+  <h2 class="reveal d1" style="font-size:112px">Como garantimos<br><span class="g">a operação</span></h2>
+  <p class="lead reveal d2" style="width:960px">Uma empresa especializada: tarefas divididas, código versionado e uma central de suporte dedicada.</p>
+  <img class="masc reveal d3" src="assets/mascote-notebook.png" alt="Mascote no notebook">
+</section>
+
+<!-- =====================================================
+     11 · FERRAMENTAS DE GESTÃO
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-tools" data-title="Ferramentas">
+  <style>
+    .s-tools .grid4 { position:absolute; left:110px; right:110px; top:440px; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; }
+    .s-tools .card { background:#fff; height:330px; }
+    .s-tools .card img { height:96px; margin-bottom:30px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Como garantimos a operação</div>
+    <h2 class="reveal d1">Cada ferramenta com <span class="g">um papel</span>.</h2>
+  </div>
+  <div class="grid4">
+    <div class="card reveal d2"><img src="assets/ic-sheets.png" alt=""><h3>Google Sheets</h3><p>Product backlog e sprints</p></div>
+    <div class="card reveal d3"><img src="assets/ic-trello.png" alt=""><h3>Trello</h3><p>Quadro das tarefas da semana</p></div>
+    <div class="card reveal d4"><img src="assets/ic-github.png" alt=""><h3>GitHub</h3><p>Código, documentação e revisão</p></div>
+    <div class="card reveal d5"><img src="assets/ic-jira.png" alt=""><h3>Jira</h3><p>Entregáveis e plataforma de suporte</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     12 · PLANILHA DE RISCOS (matriz)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-risk" data-title="Riscos">
+  <style>
+    .s-risk .mx { position:absolute; left:200px; top:350px; display:grid; grid-template-columns:repeat(3,200px); grid-template-rows:repeat(3,170px); gap:10px; }
+    .s-risk .mx div { border-radius:16px; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:10px; padding:10px; }
+    .s-risk .mx span { width:58px; height:58px; border-radius:50%; background:#fff; border:2px solid rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; font:800 26px var(--font-display); }
+    .s-risk .axis-y { position:absolute; left:110px; top:350px; height:530px; display:flex; flex-direction:column; justify-content:space-around; font:600 20px var(--font-body); color:var(--mut); width:80px; }
+    .s-risk .axis-x { position:absolute; left:200px; top:890px; width:620px; display:flex; justify-content:space-around; font:600 20px var(--font-body); color:var(--mut); }
+    .s-risk .lbl-y { position:absolute; left:110px; top:318px; font:700 19px var(--font-body); color:var(--ink-2); letter-spacing:.08em; }
+    .s-risk .lbl-x { position:absolute; left:200px; top:926px; font:700 19px var(--font-body); color:var(--ink-2); letter-spacing:.08em; }
+    .s-risk .top { position:absolute; right:110px; top:340px; width:880px; display:flex; flex-direction:column; gap:20px; }
+    .s-risk .top .row { display:flex; align-items:center; gap:24px; background:#fff; border:1.5px solid #F2B8B8; border-radius:18px; padding:24px 28px; }
+    .s-risk .top .id { flex:none; width:64px; height:64px; border-radius:50%; background:var(--crit); color:#fff; display:flex; align-items:center; justify-content:center; font:800 28px var(--font-display); }
+    .s-risk .top h3 { font-size:30px; font-weight:800; }
+    .s-risk .top p { font-size:22px; color:var(--ink-2); margin-top:4px; }
+    .s-risk .top .act { margin-left:auto; flex:none; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Planilha de riscos</div>
+    <h2 class="reveal d1">9 riscos mapeados, <span class="g">3 em vermelho</span>.</h2>
+  </div>
+  <div class="lbl-y reveal d2">PROBABILIDADE</div>
+  <div class="axis-y reveal d2"><span>Alta</span><span>Média</span><span>Baixa</span></div>
+  <div class="mx reveal zoom d2">
+    <div style="background:#FBE3C4"><span>1</span></div><div style="background:#F6B9B3"></div><div style="background:#F08F8F"></div>
+    <div style="background:#FFF3D6"></div><div style="background:#FBE3C4"><span>3</span><span>6</span></div><div style="background:#F08F8F"><span>2</span><span>5</span><span>9</span></div>
+    <div style="background:#EAF6EE"></div><div style="background:#FFF3D6"><span>7</span><span>8</span></div><div style="background:#FBE3C4"><span>4</span></div>
+  </div>
+  <div class="axis-x reveal d2"><span>Baixo</span><span>Médio</span><span>Alto</span></div>
+  <div class="lbl-x reveal d2">IMPACTO</div>
+  <div class="top">
+    <div class="row reveal right d3"><div class="id">2</div><div><h3>Indisponibilidade de integrante</h3><p>probabilidade média · impacto alto</p></div><span class="pill act">Mitigar</span></div>
+    <div class="row reveal right d4"><div class="id">5</div><div><h3>Escopo mal definido</h3><p>probabilidade média · impacto alto</p></div><span class="pill act">Evitar</span></div>
+    <div class="row reveal right d5"><div class="id">9</div><div><h3>Postura inadequada</h3><p>uso de IA indevido · probabilidade média · impacto alto</p></div><span class="pill act">Mitigar</span></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     13 · DIVISOR: A SOLUÇÃO
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-div" data-title="A solução">
+  <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="blk wipe"></div><div class="blk2 wipe d2"></div>
+  <div class="n reveal">02</div>
+  <h2 class="reveal d1">A<br><span class="g">solução</span></h2>
+  <p class="lead reveal d2">Do sensor na lixeira à decisão do gestor da prefeitura.</p>
+  <img class="masc reveal d3" src="assets/mascote-saco.png" alt="Mascote com saco de recicláveis" style="width:470px; top:230px; right:175px">
+</section>
+
+<!-- =====================================================
+     14 · VÍDEO DA SOLUÇÃO
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-video" data-title="Vídeo">
+  <style>
+    .s-video .frame { position:absolute; left:290px; top:230px; width:1340px; border-radius:22px; overflow:hidden; border:8px solid #fff; box-shadow:0 30px 70px rgba(0,71,42,.18); background:#000; }
+    .s-video video { display:block; width:100%; height:auto; }
+    .s-video .pad h2 { font-size:64px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>A solução em movimento</div>
+    <h2 class="reveal d1">A lixeira <span class="g">avisa</span> quando precisa.</h2>
+  </div>
+  <div class="frame reveal zoom d2"><video src="assets/video-solucao.mp4" poster="assets/video-capa.jpg" muted playsinline loop controls></video></div>
+</section>
+
+<!-- =====================================================
+     15 · DIAGRAMA TÉCNICO (visão completa)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-arch" data-title="Diagrama técnico">
+  <style>
+    .s-arch .pad { padding-top:66px; }
+    .s-arch h2 { font-size:64px; }
+    .s-arch .img { position:absolute; left:110px; right:110px; top:236px; }
+    .s-arch .img img { width:100%; display:block; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Diagrama técnico de solução</div>
+    <h2 class="reveal d1">Oito etapas, do sensor à <span class="g">coleta realizada</span>.</h2>
+  </div>
+  <div class="img reveal zoom d2"><img src="assets/arquitetura.png" alt="Diagrama técnico completo da SmartColeta"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     16 · ZOOM NO DIAGRAMA, ETAPA POR ETAPA
+     A região de zoom fica em data-region (x0,y0,x1,y1 na imagem 1718×737).
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 1">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapa 1</div>
+    <h2 class="reveal d1">Lixeira com <span class="g">sensor</span></h2>
+    <ul class="reveal d2"><li><b>1.1 HC-SR04</b> mede a distância até o lixo</li><li><b>1.2 Arduino Uno R3</b> calcula o nível</li><li>Chip de internet e bateria</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="10,8,560,330"><img src="assets/arquitetura.png" alt="Detalhe da lixeira com sensor"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 2">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapa 2</div>
+    <h2 class="reveal d1">Torre <span class="g">ERB</span></h2>
+    <ul class="reveal d2"><li>O sinal <b>NB-IoT</b> sai da lixeira</li><li>A torre da operadora leva o dado até a internet</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="150,330,520,670"><img src="assets/arquitetura.png" alt="Detalhe da torre ERB"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 3">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapa 3</div>
+    <h2 class="reveal d1">API <span class="g">dat‑acqu‑ino</span></h2>
+    <ul class="reveal d2"><li>Recebe a leitura por <b>HTTP POST</b></li><li>Trata o dado</li><li>Faz o <b>INSERT</b> na tabela leitura</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="545,330,1005,675"><img src="assets/arquitetura.png" alt="Detalhe da API dat-acqu-ino"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 4">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapa 4</div>
+    <h2 class="reveal d1">Banco <span class="g">MySQL</span></h2>
+    <ul class="reveal d2"><li>Pontos, compartimentos e sensores</li><li>Leituras e coletas</li><li>Roda numa <b>máquina virtual</b> Lubuntu</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="585,60,1010,380"><img src="assets/arquitetura.png" alt="Detalhe do banco MySQL na máquina virtual"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 5">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapa 5</div>
+    <h2 class="reveal d1">API <span class="g">web‑data‑viz</span></h2>
+    <ul class="reveal d2"><li>Back-end do site em <b>Node.js</b></li><li>CRUD dos recursos e acesso</li><li>Entrega as medidas para os gráficos</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="1000,75,1445,410"><img src="assets/arquitetura.png" alt="Detalhe da API web-data-viz"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapa 6">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapa 6</div>
+    <h2 class="reveal d1">Site <span class="g">institucional</span></h2>
+    <ul class="reveal d2"><li><b>6.1</b> Cadastro e login</li><li><b>6.2</b> Dashboard com <b>Chart.js</b></li><li>HTML, CSS e JavaScript</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="855,360,1415,705"><img src="assets/arquitetura.png" alt="Detalhe do site institucional"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<section data-stage="O" class="slide bg-grid s-zoom" data-title="Etapas 7 e 8">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Etapas 7 e 8</div>
+    <h2 class="reveal d1">Decisão e <span class="g">coleta</span></h2>
+    <ul class="reveal d2"><li><b>7</b> O usuário toma a decisão pela dashboard</li><li><b>8</b> A coleta é realizada no ponto</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1718" data-h="737" data-region="1480,80,1716,670"><img src="assets/arquitetura.png" alt="Detalhe da decisão do usuário e da coleta realizada"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     23 · ESTRUTURA DO PONTO DE COLETA (animação)
+     Abre num mapa 2D da cidade em relevo, aproxima no ponto destacado e então
+     monta o ponto: compartimentos, sensores, leituras e o alerta do ponto inteiro.
+     --d = quando termina o zoom do mapa e começa a montagem.
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-ponto" data-title="Estrutura do ponto">
+  <style>
+    .s-ponto { --d:6.9s; }
+    .s-ponto .txt { position:absolute; left:110px; top:86px; width:640px; }
+    .s-ponto .txt h2 { font-size:66px; }
+    .s-ponto .chain { margin-top:44px; display:flex; flex-direction:column; gap:0; }
+    .s-ponto .chain .pill { align-self:flex-start; font-size:24px; padding:14px 26px; }
+    .s-ponto .chain .pill small { font:500 20px var(--font-body); color:var(--mut); margin-left:6px; }
+    .s-ponto .chain .arr { width:3px; height:22px; margin-left:34px; background:var(--tint-line); }
+    .s-ponto .frame { position:absolute; left:830px; top:150px; width:980px; height:820px; border-radius:28px; border:3px dashed #b9d4c3;
+      background:rgba(255,255,255,.7); }
+    /* ===== Mapa da cidade: aparece, aproxima no ponto em dois zooms e some ===== */
+    .s-ponto .mapwrap { position:absolute; inset:-3px; border-radius:28px; overflow:hidden; z-index:5; background:#cfd9d2; pointer-events:none;
+      box-shadow:0 20px 50px rgba(0,71,42,.18); }
+    .s-ponto .mz { position:absolute; left:3px; top:3px; width:980px; height:820px; transform-origin:0 0; }
+    .s-ponto .mapa { display:block; max-width:none; max-height:none; }
+    .s-ponto .frame.run .mz { animation:mapa-zoom 7s cubic-bezier(.45,0,.3,1) .4s both; }
+    .s-ponto .frame.run .mapwrap { animation:mapa-some 7s linear .4s both; }
+    @keyframes mapa-some { 0%, 90% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
+    @keyframes mapa-zoom { 0%, 22% { transform:translate(0,0) scale(1); } 48%, 64% { transform:translate(-1310px, -790px) scale(3); } 92% { transform:translate(-7910px, -5190px) scale(14); } 100% { transform:translate(-12710px, -8390px) scale(22); } }
+    .s-ponto .mapa .pt { opacity:0; }
+    .s-ponto .frame.run .mapa .pt { animation:pt-entra .35s ease both; animation-delay:calc(var(--k) * 25ms + .2s); }
+    @keyframes pt-entra { from { opacity:0; } to { opacity:1; } }
+    .s-ponto .mapa .alvo { opacity:0; }
+    .s-ponto .frame.run .mapa .alvo { animation:pt-entra .4s ease .95s both; }
+    .s-ponto .mapa .pulso { transform-box:fill-box; transform-origin:center; }
+    .s-ponto .frame.run .mapa .pulso { animation:pulso 1.2s ease-out 1s infinite; }
+    @keyframes pulso { from { transform:scale(1); opacity:.9; } to { transform:scale(2.2); opacity:0; } }
+    .s-ponto .mapa .nome { opacity:0; }
+    .s-ponto .frame.run .mapa .nome { animation:nome 7s linear .4s both; }
+    @keyframes nome { 0%, 44% { opacity:0; } 50%, 64% { opacity:1; } 72%, 100% { opacity:0; } }
+    .s-ponto .mapinfo { position:absolute; left:22px; top:20px; right:22px; display:flex; justify-content:space-between; align-items:flex-start; }
+    .s-ponto .mapinfo .pill { font-size:20px; }
+    .s-ponto .mapleg { display:flex; gap:16px; padding:10px 18px; border-radius:100px; background:#fff; border:1.5px solid var(--tint-line); font:600 17px var(--font-body); color:var(--ink-2); }
+    .s-ponto .mapleg span:before { content:''; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:7px; vertical-align:-1px; background:var(--cor); }
+    .s-ponto .frame.run .mapinfo { animation:info-some 7s linear .4s both; }
+    @keyframes info-some { 0%, 20% { opacity:1; } 28%, 100% { opacity:0; } }
+    /* contorno de alerta: camada própria para o atraso não ser trocado pelo .reveal */
+    .s-ponto .glow { position:absolute; inset:-3px; border-radius:28px; border:4px solid var(--warn); background:rgba(255,246,221,.55);
+      box-shadow:0 0 0 12px rgba(232,163,23,.16); opacity:0; transition:opacity .7s ease; pointer-events:none; }
+    .s-ponto .frame.run .glow { opacity:1; transition-delay:calc(var(--d) + 3.6s); }
+    /* looping: .saindo apaga a cena, .reset zera tudo sem transição */
+    .s-ponto .frame.saindo > * { opacity:0 !important; transition:opacity .6s ease !important; }
+    .s-ponto .frame.reset, .s-ponto .frame.reset * { transition:none !important; animation:none !important; }
+    .s-ponto .tagp { position:absolute; left:28px; top:24px; opacity:0; transition:opacity .5s ease; }
+    .s-ponto .frame.run .tagp { opacity:1; transition-delay:var(--d); }
+    .s-ponto .alert { position:absolute; right:28px; top:22px; display:flex; align-items:center; gap:12px; padding:12px 22px; border-radius:100px;
+      background:var(--warn); color:#fff; font:800 22px var(--font-body); opacity:0; transform:translateY(-12px); transition:opacity .5s ease, transform .5s var(--ease); }
+    .s-ponto .frame.run .alert { opacity:1; transform:none; transition-delay:calc(var(--d) + 3.7s); }
+    .s-ponto .bins { position:absolute; left:0; right:0; top:0; bottom:0; }
+    .s-ponto .platform { position:absolute; left:60px; right:60px; top:640px; height:26px; border-radius:13px; background:#d5e4da; opacity:0; transition:opacity .5s ease; }
+    .s-ponto .frame.run .platform { opacity:1; transition-delay:var(--d); }
+    .s-ponto .bin { position:absolute; top:300px; width:220px; height:340px; opacity:0; transform:translateY(60px);
+      transition:opacity .6s ease, transform .8s var(--ease); }
+    .s-ponto .frame.run .bin { opacity:1; transform:none; }
+    .s-ponto .b1 { left:90px; } .s-ponto .b2 { left:380px; } .s-ponto .b3 { left:670px; }
+    .s-ponto .frame.run .b1 { transition-delay:calc(var(--d) + .1s); } .s-ponto .frame.run .b2 { transition-delay:calc(var(--d) + .25s); } .s-ponto .frame.run .b3 { transition-delay:calc(var(--d) + .4s); }
+    .s-ponto .body { position:absolute; left:0; right:0; top:22px; bottom:0; border:6px solid var(--g-deep); border-top:0; border-radius:0 0 22px 22px; overflow:hidden; background:#fff; }
+    .s-ponto .lid { position:absolute; left:-12px; right:-12px; top:0; height:24px; border-radius:10px; background:var(--g-deep); }
+    .s-ponto .fill { position:absolute; left:0; right:0; bottom:0; height:0; transition:height 1.8s var(--ease); }
+    .s-ponto .frame.run .fill { height:var(--lv); transition-delay:calc(var(--d) + 1.5s); }
+    .s-ponto .sensor { position:absolute; left:72px; top:-34px; width:76px; height:30px; border-radius:7px; background:var(--lime); border:3px solid var(--g-deep);
+      opacity:0; transform:translateY(-40px); transition:opacity .4s ease, transform .6s cubic-bezier(.34,1.56,.64,1); }
+    .s-ponto .sensor:before, .s-ponto .sensor:after { content:''; position:absolute; top:6px; width:14px; height:14px; border-radius:50%; background:var(--g-deep); }
+    .s-ponto .sensor:before { left:12px; } .s-ponto .sensor:after { right:12px; }
+    .s-ponto .frame.run .sensor { opacity:1; transform:none; transition-delay:calc(var(--d) + .9s); }
+    .s-ponto .wave { position:absolute; left:50%; top:16px; width:56px; height:12px; margin-left:-28px; border:3px solid var(--lime);
+      border-radius:50%; opacity:0; }
+    .s-ponto .frame.run .wave { animation:sonar 1.8s ease-out calc(var(--d) + 1.2s) infinite; }
+    .s-ponto .frame.run .w2 { animation-delay:calc(var(--d) + 1.8s); } .s-ponto .frame.run .w3 { animation-delay:calc(var(--d) + 2.4s); }
+    @keyframes sonar { 0% { opacity:0; transform:translateY(0) scale(.5); } 15% { opacity:1; } 100% { opacity:0; transform:translateY(120px) scale(2.6,1.6); } }
+    .s-ponto .read { position:absolute; left:50%; top:-104px; transform:translate(-50%,10px) scale(.8); opacity:0; white-space:nowrap;
+      padding:8px 18px; border-radius:12px; background:#fff; border:2px solid var(--tint-line); font:700 26px var(--font-mono); color:var(--g-deep);
+      transition:opacity .4s ease, transform .5s cubic-bezier(.34,1.56,.64,1); }
+    .s-ponto .read small { font:600 15px var(--font-body); color:var(--mut); margin-left:6px; }
+    .s-ponto .frame.run .read { opacity:1; transform:translate(-50%,0) scale(1); transition-delay:calc(var(--d) + 3s); }
+    .s-ponto .read.warn { border-color:var(--warn); color:#B7800F; }
+    .s-ponto .type { position:absolute; left:50%; top:372px; transform:translateX(-50%); white-space:nowrap; text-align:center; }
+    .s-ponto .type b { display:block; font:800 28px var(--font-display); color:var(--ink); }
+    .s-ponto .type span { display:inline-block; margin-top:8px; padding:4px 12px; border-radius:8px; background:var(--g); color:#fff; font:700 17px var(--font-body); }
+    @media (prefers-reduced-motion: reduce) { .s-ponto { --d:0s; } .s-ponto .mapwrap { display:none; } .s-ponto .frame.run .wave { animation:none; } }
+  </style>
+  <div class="txt">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Estrutura do ponto de coleta</div>
+    <h2 class="reveal d1">Um ponto, vários compartimentos, <span class="g">um sensor em cada</span>.</h2>
+    <div class="chain">
+      <span class="pill reveal d2"><i></i>Prefeitura</span><span class="arr reveal d2"></span>
+      <span class="pill reveal d3"><i></i>Ponto de coleta</span><span class="arr reveal d3"></span>
+      <span class="pill reveal d4"><i></i>Compartimento <small>tipo de resíduo</small></span><span class="arr reveal d4"></span>
+      <span class="pill reveal d5"><i></i>Sensor <small>HC‑SR04</small></span><span class="arr reveal d5"></span>
+      <span class="pill solid reveal d6"><i></i>Leitura a cada 15 min</span>
+    </div>
+  </div>
+  <div class="frame reveal zoom d1" data-loop="14000">
+    <div class="mapwrap" aria-hidden="true"><div class="mz"><svg class="mapa" viewBox="0 0 980 820" width="980" height="820" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2eae3"/></linearGradient><linearGradient id="qp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dff1d6"/><stop offset="1" stop-color="#bddfb1"/></linearGradient><linearGradient id="qa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f2"/><stop offset="1" stop-color="#8fcbe4"/></linearGradient></defs><rect width="980" height="820" fill="#cfd9d2"/><rect x="-53" y="-50" width="128" height="108" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="-59" y="-59" width="128" height="108" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="-38" y="-36" width="102" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="-46" y="-46" width="102" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="-53" y="100" width="128" height="118" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="-59" y="91" width="128" height="118" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="-53" y="260" width="128" height="120" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="-59" y="251" width="128" height="120" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="-43" y="268" width="102" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="-46" y="264" width="102" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="-53" y="438" width="128" height="110" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="-59" y="429" width="128" height="110" rx="14" fill="url(#qp)" stroke="#fff" stroke-width="2"/><circle cx="-15" cy="525" r="10" fill="#7fae74" opacity=".5"/><circle cx="-18" cy="521" r="10" fill="#93c784"/><circle cx="21" cy="485" r="12" fill="#7fae74" opacity=".5"/><circle cx="18" cy="481" r="12" fill="#93c784"/><circle cx="8" cy="465" r="15" fill="#7fae74" opacity=".5"/><circle cx="5" cy="461" r="15" fill="#93c784"/><circle cx="-30" cy="468" r="9" fill="#7fae74" opacity=".5"/><circle cx="-33" cy="464" r="9" fill="#93c784"/><circle cx="-13" cy="481" r="15" fill="#7fae74" opacity=".5"/><circle cx="-16" cy="477" r="15" fill="#93c784"/><circle cx="-3" cy="459" r="11" fill="#7fae74" opacity=".5"/><circle cx="-6" cy="455" r="11" fill="#93c784"/><circle cx="53" cy="456" r="13" fill="#7fae74" opacity=".5"/><circle cx="50" cy="452" r="13" fill="#93c784"/><circle cx="-3" cy="500" r="11" fill="#7fae74" opacity=".5"/><circle cx="-6" cy="496" r="11" fill="#93c784"/><circle cx="26" cy="488" r="14" fill="#7fae74" opacity=".5"/><circle cx="23" cy="484" r="14" fill="#93c784"/><rect x="-53" y="590" width="128" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="-59" y="581" width="128" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="-40" y="602" width="102" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="-46" y="594" width="102" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="-53" y="760" width="128" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="-59" y="751" width="128" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="-41" y="827" width="102" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="-46" y="820" width="102" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="117" y="-50" width="158" height="108" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="111" y="-59" width="158" height="108" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="201" y="-38" width="61" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="195" y="-46" width="61" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="117" y="100" width="158" height="118" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="111" y="91" width="158" height="118" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="131" y="114" width="61" height="92" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="124" y="104" width="61" height="92" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="200" y="110" width="61" height="92" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="195" y="104" width="61" height="92" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="117" y="260" width="158" height="120" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="111" y="251" width="158" height="120" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="128" y="269" width="61" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="124" y="264" width="61" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="198" y="269" width="61" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="195" y="264" width="61" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="117" y="438" width="158" height="110" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="111" y="429" width="158" height="110" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="131" y="450" width="61" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="124" y="442" width="61" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="202" y="451" width="61" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="195" y="442" width="61" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="117" y="590" width="158" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="111" y="581" width="158" height="128" rx="14" fill="url(#qp)" stroke="#fff" stroke-width="2"/><ellipse cx="190" cy="645" rx="54" ry="38" fill="url(#qa)" stroke="#e9f7fd" stroke-width="3"/><rect x="117" y="760" width="158" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="111" y="751" width="158" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="128" y="769" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="124" y="764" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="201" y="771" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="195" y="764" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="317" y="-50" width="160" height="108" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="311" y="-59" width="160" height="108" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="330" y="-39" width="62" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="324" y="-46" width="62" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="400" y="-41" width="62" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="-46" width="62" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="317" y="100" width="160" height="118" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="311" y="91" width="160" height="118" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="327" y="108" width="62" height="92" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="324" y="104" width="62" height="92" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="400" y="110" width="62" height="92" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="104" width="62" height="92" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="317" y="260" width="160" height="120" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="311" y="251" width="160" height="120" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="329" y="270" width="62" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="324" y="264" width="62" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="403" y="274" width="62" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="264" width="62" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="317" y="438" width="160" height="110" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="311" y="429" width="160" height="110" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="400" y="447" width="62" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="442" width="62" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="317" y="590" width="160" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="311" y="581" width="160" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="332" y="604" width="62" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="324" y="594" width="62" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="401" y="600" width="62" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="594" width="62" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="317" y="760" width="160" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="311" y="751" width="160" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="329" y="770" width="62" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="324" y="764" width="62" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="400" y="769" width="62" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="764" width="62" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="401" y="827" width="62" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="396" y="820" width="62" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="535" y="-50" width="150" height="108" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="529" y="-59" width="150" height="108" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="548" y="-38" width="57" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="542" y="-46" width="57" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="612" y="-41" width="57" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="609" y="-46" width="57" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="535" y="100" width="150" height="118" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="529" y="91" width="150" height="118" rx="14" fill="url(#qp)" stroke="#fff" stroke-width="2"/><circle cx="560" cy="122" r="13" fill="#7fae74" opacity=".5"/><circle cx="557" cy="118" r="13" fill="#93c784"/><circle cx="591" cy="179" r="13" fill="#7fae74" opacity=".5"/><circle cx="588" cy="175" r="13" fill="#93c784"/><circle cx="631" cy="193" r="9" fill="#7fae74" opacity=".5"/><circle cx="628" cy="189" r="9" fill="#93c784"/><circle cx="552" cy="125" r="12" fill="#7fae74" opacity=".5"/><circle cx="549" cy="121" r="12" fill="#93c784"/><circle cx="615" cy="174" r="11" fill="#7fae74" opacity=".5"/><circle cx="612" cy="170" r="11" fill="#93c784"/><circle cx="660" cy="113" r="15" fill="#7fae74" opacity=".5"/><circle cx="657" cy="109" r="15" fill="#93c784"/><circle cx="574" cy="185" r="9" fill="#7fae74" opacity=".5"/><circle cx="571" cy="181" r="9" fill="#93c784"/><circle cx="660" cy="175" r="16" fill="#7fae74" opacity=".5"/><circle cx="657" cy="171" r="16" fill="#93c784"/><circle cx="616" cy="128" r="16" fill="#7fae74" opacity=".5"/><circle cx="613" cy="124" r="16" fill="#93c784"/><rect x="535" y="260" width="150" height="120" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="529" y="251" width="150" height="120" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="545" y="268" width="57" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="542" y="264" width="57" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="614" y="271" width="57" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="609" y="264" width="57" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="535" y="438" width="150" height="110" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="529" y="429" width="150" height="110" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="546" y="447" width="57" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="542" y="442" width="57" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="535" y="590" width="150" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="529" y="581" width="150" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="547" y="601" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="542" y="594" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="616" y="603" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="609" y="594" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="614" y="657" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="609" y="650" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="535" y="760" width="150" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="529" y="751" width="150" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="547" y="770" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="542" y="764" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="546" y="825" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="542" y="820" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="613" y="769" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="609" y="764" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="616" y="829" width="57" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="609" y="820" width="57" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="727" y="-50" width="158" height="108" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="721" y="-59" width="158" height="108" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="737" y="-42" width="61" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="734" y="-46" width="61" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="810" y="-39" width="61" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="-46" width="61" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="727" y="100" width="158" height="118" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="721" y="91" width="158" height="118" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="812" y="113" width="61" height="92" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="104" width="61" height="92" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="727" y="260" width="158" height="120" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="721" y="251" width="158" height="120" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="741" y="272" width="61" height="94" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="734" y="264" width="61" height="94" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="727" y="438" width="158" height="110" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="721" y="429" width="158" height="110" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="740" y="449" width="61" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="734" y="442" width="61" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="811" y="450" width="61" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="442" width="61" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="727" y="590" width="158" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="721" y="581" width="158" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="742" y="660" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="734" y="650" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="813" y="604" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="594" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="809" y="655" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="650" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="727" y="760" width="158" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="721" y="751" width="158" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="740" y="771" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="734" y="764" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="739" y="826" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="734" y="820" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="812" y="773" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="764" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="811" y="828" width="61" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="805" y="820" width="61" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="927" y="-50" width="118" height="108" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="921" y="-59" width="118" height="108" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="941" y="-37" width="92" height="82" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="934" y="-46" width="92" height="82" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="927" y="100" width="118" height="118" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="921" y="91" width="118" height="118" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="941" y="113" width="92" height="92" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="934" y="104" width="92" height="92" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="927" y="260" width="118" height="120" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="921" y="251" width="118" height="120" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="927" y="438" width="118" height="110" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="921" y="429" width="118" height="110" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="942" y="452" width="92" height="84" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="934" y="442" width="92" height="84" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="927" y="590" width="118" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="921" y="581" width="118" height="128" rx="14" fill="url(#qp)" stroke="#fff" stroke-width="2"/><circle cx="1011" cy="632" r="11" fill="#7fae74" opacity=".5"/><circle cx="1008" cy="628" r="11" fill="#93c784"/><circle cx="992" cy="681" r="14" fill="#7fae74" opacity=".5"/><circle cx="989" cy="677" r="14" fill="#93c784"/><circle cx="1019" cy="670" r="15" fill="#7fae74" opacity=".5"/><circle cx="1016" cy="666" r="15" fill="#93c784"/><circle cx="992" cy="636" r="12" fill="#7fae74" opacity=".5"/><circle cx="989" cy="632" r="12" fill="#93c784"/><circle cx="982" cy="652" r="15" fill="#7fae74" opacity=".5"/><circle cx="979" cy="648" r="15" fill="#93c784"/><circle cx="964" cy="609" r="14" fill="#7fae74" opacity=".5"/><circle cx="961" cy="605" r="14" fill="#93c784"/><circle cx="964" cy="642" r="10" fill="#7fae74" opacity=".5"/><circle cx="961" cy="638" r="10" fill="#93c784"/><circle cx="1010" cy="628" r="11" fill="#7fae74" opacity=".5"/><circle cx="1007" cy="624" r="11" fill="#93c784"/><circle cx="1008" cy="649" r="11" fill="#7fae74" opacity=".5"/><circle cx="1005" cy="645" r="11" fill="#93c784"/><rect x="927" y="760" width="118" height="128" rx="14" fill="#9fb3a5" opacity=".55"/><rect x="921" y="751" width="118" height="128" rx="14" fill="url(#qb)" stroke="#fff" stroke-width="2"/><rect x="939" y="771" width="92" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="934" y="764" width="92" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><rect x="942" y="830" width="92" height="46" rx="5" fill="#b3c3b8" opacity=".6"/><rect x="934" y="820" width="92" height="46" rx="5" fill="#f1f5f1" stroke="#ffffff" stroke-width="1.5"/><line x1="0" y1="70" x2="980" y2="70" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="0" y1="230" x2="980" y2="230" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="0" y1="400" x2="980" y2="400" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 12" opacity=".9"/><line x1="0" y1="560" x2="980" y2="560" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="0" y1="730" x2="980" y2="730" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="90" y1="0" x2="90" y2="820" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="290" y1="0" x2="290" y2="820" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="500" y1="0" x2="500" y2="820" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 12" opacity=".9"/><line x1="700" y1="0" x2="700" y2="820" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><line x1="900" y1="0" x2="900" y2="820" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 12" opacity=".9"/><g class="pt" style="--k:0"><circle cx="423" cy="74" r="12" fill="#3d5245" opacity=".35"/><circle cx="421" cy="70" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:1"><circle cx="628" cy="74" r="12" fill="#3d5245" opacity=".35"/><circle cx="626" cy="70" r="11" fill="#E8A317" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:2"><circle cx="824" cy="74" r="12" fill="#3d5245" opacity=".35"/><circle cx="822" cy="70" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:3"><circle cx="204" cy="234" r="12" fill="#3d5245" opacity=".35"/><circle cx="202" cy="230" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:4"><circle cx="201" cy="404" r="12" fill="#3d5245" opacity=".35"/><circle cx="199" cy="400" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:5"><circle cx="362" cy="404" r="12" fill="#3d5245" opacity=".35"/><circle cx="360" cy="400" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:6"><circle cx="201" cy="564" r="12" fill="#3d5245" opacity=".35"/><circle cx="199" cy="560" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:7"><circle cx="588" cy="564" r="12" fill="#3d5245" opacity=".35"/><circle cx="586" cy="560" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:8"><circle cx="836" cy="564" r="12" fill="#3d5245" opacity=".35"/><circle cx="834" cy="560" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:9"><circle cx="181" cy="734" r="12" fill="#3d5245" opacity=".35"/><circle cx="179" cy="730" r="11" fill="#E8A317" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:10"><circle cx="92" cy="141" r="12" fill="#3d5245" opacity=".35"/><circle cx="90" cy="137" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:11"><circle cx="92" cy="307" r="12" fill="#3d5245" opacity=".35"/><circle cx="90" cy="303" r="11" fill="#E04848" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:12"><circle cx="92" cy="664" r="12" fill="#3d5245" opacity=".35"/><circle cx="90" cy="660" r="11" fill="#E04848" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:13"><circle cx="292" cy="147" r="12" fill="#3d5245" opacity=".35"/><circle cx="290" cy="143" r="11" fill="#E8A317" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:14"><circle cx="292" cy="338" r="12" fill="#3d5245" opacity=".35"/><circle cx="290" cy="334" r="11" fill="#E8A317" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:15"><circle cx="292" cy="466" r="12" fill="#3d5245" opacity=".35"/><circle cx="290" cy="462" r="11" fill="#E04848" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:16"><circle cx="292" cy="627" r="12" fill="#3d5245" opacity=".35"/><circle cx="290" cy="623" r="11" fill="#E8A317" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:17"><circle cx="502" cy="125" r="12" fill="#3d5245" opacity=".35"/><circle cx="500" cy="121" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:18"><circle cx="702" cy="178" r="12" fill="#3d5245" opacity=".35"/><circle cx="700" cy="174" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:19"><circle cx="902" cy="473" r="12" fill="#3d5245" opacity=".35"/><circle cx="900" cy="469" r="11" fill="#02925D" stroke="#fff" stroke-width="3.5"/></g><g class="pt" style="--k:20"><circle cx="902" cy="626" r="12" fill="#3d5245" opacity=".35"/><circle cx="900" cy="622" r="11" fill="#E8A317" stroke="#fff" stroke-width="3.5"/></g><g class="alvo"><circle class="pulso" cx="600" cy="400" r="34" fill="none" stroke="#02925D" stroke-width="5"/><circle cx="600" cy="400" r="34" fill="rgba(2,146,93,.14)" stroke="#02925D" stroke-width="5"/><circle cx="602" cy="404" r="13" fill="#3d5245" opacity=".35"/><circle cx="600" cy="400" r="13" fill="#E8A317" stroke="#fff" stroke-width="4"/></g><g class="nome"><rect x="534" y="314" width="132" height="34" rx="17" fill="#ffffff" stroke="#02925D" stroke-width="2"/><text x="600" y="336" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="15" font-weight="800" fill="#00472A">Ponto 12</text></g></svg></div>
+      <div class="mapinfo"><span class="pill"><i></i>Mapa da cidade · 22 pontos de coleta</span>
+        <div class="mapleg"><span style="--cor:#02925D">normal</span><span style="--cor:#E8A317">atenção</span><span style="--cor:#E04848">crítico</span></div></div></div>
+    <div class="glow"></div>
+    <span class="pill tagp"><i></i>Ponto de coleta</span>
+    <div class="alert">Orgânico em atenção · alerta para o ponto inteiro</div>
+    <div class="platform"></div>
+    <div class="bin b1" style="--lv:81%"><div class="body"><div class="fill" style="background:var(--warn)"></div><i class="wave"></i><i class="wave w2"></i><i class="wave w3"></i></div><div class="lid"></div><div class="sensor"></div><div class="read warn">81%<small>leitura</small></div><div class="type"><b>Orgânico</b><span>prioridade 1</span></div></div>
+    <div class="bin b2" style="--lv:40%"><div class="body"><div class="fill" style="background:var(--lime)"></div><i class="wave"></i><i class="wave w2"></i><i class="wave w3"></i></div><div class="lid"></div><div class="sensor"></div><div class="read">40%<small>leitura</small></div><div class="type"><b>Sem distinção</b><span>prioridade 2</span></div></div>
+    <div class="bin b3" style="--lv:22%"><div class="body"><div class="fill" style="background:var(--lime)"></div><i class="wave"></i><i class="wave w2"></i><i class="wave w3"></i></div><div class="lid"></div><div class="sensor"></div><div class="read">22%<small>leitura</small></div><div class="type"><b>Reciclável</b><span>prioridade 3</span></div></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     24 · MODELAGEM DO BANCO (DER v4.2)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-der" data-title="Modelagem">
+  <style>
+    .s-der .pad { padding-top:66px; }
+    .s-der h2 { font-size:64px; }
+    .s-der .img { position:absolute; left:200px; right:200px; top:230px; border-radius:16px; overflow:hidden; border:1.5px solid var(--tint-line); }
+    .s-der .img img { width:100%; display:block; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Modelagem do banco de dados</div>
+    <h2 class="reveal d1">10 tabelas, da <span class="g">prefeitura</span> à leitura.</h2>
+  </div>
+  <div class="img reveal zoom d2"><img src="assets/der.svg" alt="Diagrama entidade-relacionamento do SmartColeta"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     25 · COMO AS TABELAS SE LIGAM E O QUE CADA UMA GARANTE
+     Gerado por src/rel.py: caixas, linhas e cardinalidade (1 / N).
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-tabs" data-title="Benefício das tabelas">
+  <style>
+    .s-tabs .pad h2 { font-size:68px; }
+    .s-tabs .tb { position:absolute; width:330px; height:150px; padding:18px 22px; border-radius:18px; background:#fff; border:2px solid var(--tint-line);
+      box-shadow:0 10px 24px rgba(0,71,42,.07); opacity:0; transform:translateY(16px); transition:opacity .5s ease, transform .6s var(--ease); z-index:2; }
+    .slide.visible.s-tabs .tb { opacity:1; transform:none; transition-delay:calc(var(--k) * .12s + .2s); }
+    .s-tabs .tb code { display:inline-block; padding:6px 12px; border-radius:9px; background:var(--g-deep); color:#cfeedd; font:700 19px var(--font-mono); }
+    .s-tabs .tb p { margin-top:12px; font:500 20px/1.35 var(--font-body); color:var(--ink); }
+    .s-tabs .tb.hub { border-color:var(--g); box-shadow:0 0 0 6px rgba(2,146,93,.12); }
+    .s-tabs .tb.hub code { background:var(--g); color:#fff; }
+    .s-tabs .tb.nm { border-style:dashed; border-color:var(--warn); background:#FFFBEF; }
+    .s-tabs .tb.nm code { background:#B7800F; color:#fff; }
+    .s-tabs svg.rel { position:absolute; left:0; top:0; width:1920px; height:1080px; max-width:none; max-height:none; z-index:1; }
+    .s-tabs .ln { fill:none; stroke:#5d7a69; stroke-width:3; stroke-dasharray:900; stroke-dashoffset:900; }
+    .slide.visible.s-tabs .ln { stroke-dashoffset:0; transition:stroke-dashoffset 1s var(--ease); transition-delay:calc(var(--i) * .08s + 1.3s); }
+    .s-tabs .cd { opacity:0; transition:opacity .4s ease; }
+    .slide.visible.s-tabs .cd { opacity:1; transition-delay:2.1s; }
+    .s-tabs .cd circle { fill:#fff; stroke:var(--g); stroke-width:2.5; }
+    .s-tabs .cd text { font:800 17px var(--font-display); fill:var(--g-deep); text-anchor:middle; }
+    .s-tabs .legend { position:absolute; left:110px; top:540px; width:340px; display:flex; flex-direction:column; gap:14px; font:500 20px/1.35 var(--font-body); color:var(--ink-2); }
+    .s-tabs .legend div { display:flex; gap:12px; align-items:center; }
+    .s-tabs .legend i { flex:none; width:30px; height:30px; border-radius:50%; background:#fff; border:2.5px solid var(--g); font:800 16px/25px var(--font-display); color:var(--g-deep); text-align:center; font-style:normal; }
+    .s-tabs .legend s { flex:none; width:30px; height:22px; border-radius:6px; border:2px dashed var(--warn); background:#FFFBEF; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Modelagem do banco de dados</div>
+    <h2 class="reveal d1">Como as tabelas se ligam e <span class="g">o que garantem</span>.</h2>
+  </div>
+  <svg class="rel" viewBox="0 0 1920 1080" aria-hidden="true"><path class="ln" style="--i:0" d="M572 350 L455 350"/><g class="cd"><circle cx="548" cy="329" r="15"/><text x="548" y="335">1</text></g><g class="cd"><circle cx="479" cy="329" r="15"/><text x="479" y="335">N</text></g><path class="ln" style="--i:1" d="M902 350 L1018 350"/><g class="cd"><circle cx="926" cy="329" r="15"/><text x="926" y="335">1</text></g><g class="cd"><circle cx="994" cy="329" r="15"/><text x="994" y="335">N</text></g><path class="ln" style="--i:2" d="M1348 350 L1465 350"/><g class="cd"><circle cx="1372" cy="329" r="15"/><text x="1372" y="335">1</text></g><g class="cd"><circle cx="1441" cy="329" r="15"/><text x="1441" y="335">N</text></g><path class="ln" style="--i:3" d="M1183 425 L1183 525"/><g class="cd"><circle cx="1204" cy="449" r="15"/><text x="1204" y="455">1</text></g><g class="cd"><circle cx="1204" cy="501" r="15"/><text x="1204" y="507">N</text></g><path class="ln" style="--i:4" d="M902 570 L1018 570"/><g class="cd"><circle cx="926" cy="549" r="15"/><text x="926" y="555">1</text></g><g class="cd"><circle cx="994" cy="549" r="15"/><text x="994" y="555">N</text></g><path class="ln" style="--i:5" d="M902 850 L960 850 L960 640 L1018 640"/><g class="cd"><circle cx="926" cy="829" r="15"/><text x="926" y="835">1</text></g><g class="cd"><circle cx="994" cy="619" r="15"/><text x="994" y="625">N</text></g><path class="ln" style="--i:6" d="M1348 600 L1465 600"/><g class="cd"><circle cx="1372" cy="579" r="15"/><text x="1372" y="585">1</text></g><g class="cd"><circle cx="1441" cy="579" r="15"/><text x="1441" y="585">N</text></g><path class="ln" style="--i:7" d="M1630 425 L1630 525"/><g class="cd"><circle cx="1651" cy="449" r="15"/><text x="1651" y="455">1</text></g><g class="cd"><circle cx="1651" cy="501" r="15"/><text x="1651" y="507">N</text></g><path class="ln" style="--i:8" d="M1183 675 L1183 775"/><g class="cd"><circle cx="1204" cy="699" r="15"/><text x="1204" y="705">1</text></g><g class="cd"><circle cx="1204" cy="751" r="15"/><text x="1204" y="757">1</text></g><path class="ln" style="--i:9" d="M1348 850 L1465 850"/><g class="cd"><circle cx="1372" cy="829" r="15"/><text x="1372" y="835">1</text></g><g class="cd"><circle cx="1441" cy="829" r="15"/><text x="1441" y="835">N</text></g></svg>
+  <div class="tb " style="left:572px; top:275px; --k:0"><code>prefeitura</code><p>CNPJ, cidade, habitantes e código de acesso.</p></div><div class="tb " style="left:125px; top:275px; --k:1"><code>usuario</code><p>Cada usuário só vê os dados da sua prefeitura.</p></div><div class="tb " style="left:1018px; top:275px; --k:2"><code>ponto_coleta</code><p>Endereço e coordenadas: é isso que vira mapa.</p></div><div class="tb " style="left:1465px; top:275px; --k:3"><code>coleta</code><p>Data de cada coleta: o histórico prova a economia.</p></div><div class="tb hub" style="left:1018px; top:525px; --k:4"><code>compartimento</code><p>Tipo e altura, para calcular o quanto está cheio.</p></div><div class="tb " style="left:572px; top:525px; --k:5"><code>tipo_residuo</code><p>Orgânico, sem distinção ou reciclável, com a prioridade.</p></div><div class="tb " style="left:572px; top:775px; --k:6"><code>parametrizacao</code><p>Limite de atenção e limite crítico.</p></div><div class="tb " style="left:1018px; top:775px; --k:7"><code>sensor</code><p>Um sensor por compartimento.</p></div><div class="tb " style="left:1465px; top:775px; --k:8"><code>leitura</code><p>Distância medida, com data e hora.</p></div><div class="tb nm" style="left:1465px; top:525px; --k:9"><code>coleta_compartimento</code><p>Quanto cada compartimento estava cheio em cada coleta.</p></div>
+  <div class="legend reveal d6">
+    <div><i>1</i><i>N</i>um para muitos: uma prefeitura tem vários pontos</div>
+    <div><i>1</i><i>1</i>um para um: um sensor em cada compartimento</div>
+    <div><s></s>tabela associativa (N:M) entre coleta e compartimento</div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     26 · DER EM DESTAQUE: coleta × compartimento
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-zoom s-derz" data-title="Coleta e compartimento">
+  <div class="cap">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Destaques do modelo</div>
+    <h2 class="reveal d1">Uma coleta, <span class="g">vários</span> compartimentos.</h2>
+    <ul class="reveal d2"><li><b>coleta_compartimento</b> liga os dois (N:M) e guarda o percentual antes da coleta</li><li><b>tipo_residuo</b> traz o nome e a prioridade</li><li><b>sensor</b>: um por compartimento (1:1)</li></ul>
+  </div>
+  <div class="zf reveal d1" data-w="1990" data-h="900" data-region="610,300,1570,870"><img src="assets/der.svg" alt="Detalhe do DER: coleta, compartimento e tipo de resíduo"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     27 · SITE INSTITUCIONAL
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-site" data-title="Site institucional">
+  <style>
+    .s-site .b { position:absolute; right:110px; top:215px; width:1120px; }
+    .s-site .txt { position:absolute; left:110px; top:86px; width:560px; }
+    .s-site .txt h2 { font-size:76px; }
+    .s-site .pts { margin-top:40px; display:flex; flex-direction:column; gap:16px; }
+    .s-site .pts .pill { font-size:24px; padding:16px 26px; align-self:flex-start; }
+  </style>
+  <div class="txt">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Site institucional</div>
+    <h2 class="reveal d1">A porta de entrada do <span class="g">cliente</span>.</h2>
+    <div class="pts">
+      <span class="pill reveal d2"><i></i>Soluções e quem somos</span>
+      <span class="pill reveal d3"><i></i>Simulador financeiro</span>
+      <span class="pill reveal d4"><i></i>Cadastro com código da prefeitura</span>
+      <span class="pill reveal d5"><i></i>Login e dashboard</span>
+    </div>
+    <!-- O site roda local: antes de apresentar, rode "npm start" na pasta smartcoleta (porta 3333 do .env.dev). -->
+    <a class="btn reveal d6" style="margin-top:44px" href="http://localhost:3333/" target="_blank" rel="noopener" title="Abre o site da SmartColeta (precisa do npm start na pasta smartcoleta)">Abrir o site<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  </div>
+  <div class="b reveal right d2"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>smartcoleta · início</span></div><img src="assets/tela-site.jpg" alt="Página inicial do site SmartColeta"></div></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     28 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-rules" data-title="Regras do negócio">
+  <style>
+    .s-rules .list { position:absolute; left:110px; top:360px; width:1060px; display:flex; flex-direction:column; gap:22px; }
+    .s-rules .row { background:#fff; border:1.5px solid var(--tint-line); border-radius:18px; padding:28px 34px; display:grid; grid-template-columns:330px 1fr 120px; align-items:center; gap:30px; }
+    .s-rules .row h3 { font-size:34px; font-weight:800; }
+    .s-rules .row small { display:block; font:600 20px var(--font-body); color:var(--mut); margin-top:4px; }
+    .s-rules .row .pct { font:900 44px var(--font-display); text-align:right; letter-spacing:-.03em; }
+    .s-rules .legend { margin-top:6px; display:flex; gap:24px; font:600 20px var(--font-body); color:var(--mut); }
+    .s-rules .legend span:before { content:''; display:inline-block; width:12px; height:22px; border-radius:2px; margin-right:8px; vertical-align:-4px; }
+    .s-rules .legend .a:before { background:var(--warn); } .s-rules .legend .c:before { background:var(--crit); }
+    .s-rules .side { position:absolute; right:110px; top:360px; width:520px; display:flex; flex-direction:column; gap:18px; }
+    .s-rules .side .card { background:#fff; padding:24px 28px; }
+    .s-rules .side .card b { display:block; font:800 30px var(--font-display); color:var(--g-deep); letter-spacing:-.02em; }
+    .s-rules .side .card p { font-size:22px; margin-top:4px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard · ordem de prioridade</div>
+    <h2 class="reveal d1">O que <span class="g">vai primeiro</span> para a rota?</h2>
+  </div>
+  <div class="list">
+    <div class="row reveal d2"><div><h3>Orgânico</h3><small>prioridade 1 · limites 65% e 85%</small></div><div class="gauge"><div class="fill" style="--w:81%;background:var(--warn)"></div><i class="tick" style="left:65%;background:var(--warn)"></i><i class="tick" style="left:85%;background:var(--crit)"></i></div><div class="pct" style="color:#B7800F">81%</div></div>
+    <div class="row reveal d3"><div><h3>Sem distinção</h3><small>prioridade 2 · limites 70% e 90%</small></div><div class="gauge"><div class="fill" style="--w:94%;background:var(--crit)"></div><i class="tick" style="left:70%;background:var(--warn)"></i><i class="tick" style="left:90%;background:var(--crit)"></i></div><div class="pct" style="color:var(--crit)">94%</div></div>
+    <div class="row reveal d4"><div><h3>Reciclável</h3><small>prioridade 3 · limites 75% e 95%</small></div><div class="gauge"><div class="fill" style="--w:40%;background:var(--lime)"></div><i class="tick" style="left:75%;background:var(--warn)"></i><i class="tick" style="left:95%;background:var(--crit)"></i></div><div class="pct" style="color:var(--g)">40%</div></div>
+    <div class="legend reveal d5"><span class="a">limite de atenção</span><span class="c">limite crítico</span><span>valores de exemplo</span></div>
+  </div>
+  <div class="side">
+    <div class="card reveal right d2"><b>1 sensor por compartimento</b><p>Cada tipo de resíduo tem o seu.</p></div>
+    <div class="card reveal right d3"><b>Normal · Atenção · Crítico</b><p>Calculado da última leitura e dos limites da parametrização.</p></div>
+    <div class="card reveal right d4"><b>Sem leitura há +30 min</b><p>Vira alerta no painel.</p></div>
+    <div class="card reveal right d5"><b>Alerta do ponto inteiro</b><p>Um compartimento em atenção gera alerta para o ponto de coleta inteiro.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     29 · O FISCAL ACOMPANHA DA RUA (dashboard no celular)
+     O celular rola a tela do dashboard sozinho.
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-rua" data-title="Fiscal na rua">
+  <style>
+    .s-rua .txt { position:absolute; left:110px; top:86px; width:860px; }
+    .s-rua .txt h2 { font-size:96px; }
+    .s-rua .pts { margin-top:46px; display:flex; flex-direction:column; gap:16px; }
+    .s-rua .pts .pill { align-self:flex-start; font-size:24px; padding:14px 26px; }
+    .s-rua .halo { position:absolute; right:150px; top:110px; width:760px; height:760px; border-radius:50%;
+      background:radial-gradient(circle at 40% 35%, #62C540 0%, #02925D 55%, #00472A 100%); opacity:.95; }
+    .s-rua .halo:after { content:''; position:absolute; inset:-36px; border-radius:50%; border:3px dashed rgba(2,146,93,.35); }
+    .s-rua .phone { position:absolute; right:320px; top:70px; width:420px; height:900px; border-radius:56px; background:#0d1d14; padding:16px;
+      box-shadow:0 40px 80px rgba(0,71,42,.35); }
+    .s-rua .screen { width:100%; height:100%; border-radius:42px; overflow:hidden; background:#fff; }
+    .s-rua .screen img { width:100%; max-width:none; max-height:none; height:auto; display:block; transform:translateY(0); transition:transform 7s ease-in-out 1s; }
+    .slide.visible.s-rua .screen img { transform:translateY(-52%); }
+    @media (prefers-reduced-motion: reduce) { .s-rua .screen img { transition:none; } }
+  </style>
+  <div class="txt">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard no celular</div>
+    <h2 class="reveal d1">O fiscal acompanha<br>da <span class="g">rua</span>.</h2>
+    <p class="lead reveal d2" style="width:760px">Mesma informação, em uma coluna. A lista mais urgente vem primeiro.</p>
+  </div>
+  <div class="halo reveal zoom d1"></div>
+  <div class="phone reveal d2"><div class="screen"><img src="assets/dash-celular.jpg" alt="Dashboard da SmartColeta no celular"></div></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     30 · SERVIDOR NA MÁQUINA VIRTUAL
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-vm" data-title="Máquina virtual">
+  <style>
+    .s-vm .row { position:absolute; left:110px; right:110px; top:380px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; }
+    .s-vm .card { background:#fff; height:480px; }
+    .s-vm .card img { height:120px; margin-bottom:30px; }
+    .s-vm .card h3 { font-size:40px; }
+    .s-vm .card p { font-size:25px; }
+    .s-vm .card.mysql { background:var(--g); border-color:var(--g); }
+    .s-vm .card.mysql h3, .s-vm .card.mysql p { color:#fff; }
+    .s-vm .db { width:120px; height:120px; margin-bottom:30px; }
+    .s-vm .db ellipse, .s-vm .db path { fill:none; stroke:#fff; stroke-width:5; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Servidor na máquina virtual</div>
+    <h2 class="reveal d1">Banco isolado, <span class="g">ambiente controlado</span>.</h2>
+  </div>
+  <div class="row">
+    <div class="card reveal d2"><img src="assets/ic-virtualbox.png" alt="VirtualBox"><h3>VirtualBox</h3><p>O hypervisor que cria o ambiente isolado para a máquina virtual funcionar.</p></div>
+    <div class="card reveal d3"><img src="assets/ic-lubuntu.png" alt="Lubuntu"><h3>Lubuntu</h3><p>Sistema operacional leve da máquina virtual (guest), onde fica o MySQL.</p></div>
+    <div class="card mysql reveal d4"><svg class="db" viewBox="0 0 60 60"><ellipse cx="30" cy="12" rx="22" ry="8"/><path d="M8 12v36c0 4.4 9.8 8 22 8s22-3.6 22-8V12M8 30c0 4.4 9.8 8 22 8s22-3.6 22-8"/></svg><h3>MySQL</h3><p>Conexão entre a máquina virtual e a máquina física (host), onde rodam as APIs.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     31 · MANUAL DE INSTALAÇÃO
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-manual" data-title="Manual de instalação">
+  <style>
+    .s-manual .grid { position:absolute; left:110px; right:110px; top:360px; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+    .s-manual .card { background:#fff; height:500px; display:flex; flex-direction:column; gap:18px; }
+    .s-manual .card h3 { font-size:34px; }
+    .s-manual .card p { margin:0; font-size:23px; }
+    .s-manual code { display:block; margin-top:auto; padding:14px 16px; border-radius:10px; background:var(--g-deep); color:#cfeedd; font:500 18px/1.5 var(--font-mono); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual de instalação</div>
+    <h2 class="reveal d1">Do sensor ao site em <span class="g">4 etapas</span>.</h2>
+  </div>
+  <div class="grid">
+    <div class="card reveal d1"><span class="num-badge">1</span><h3>Sensor</h3><p>Um HC-SR04 por compartimento, ligado ao Arduino Uno R3 e fixado na tampa.</p><code>1 sensor = 1 compartimento</code></div>
+    <div class="card reveal d2"><span class="num-badge">2</span><h3>Banco</h3><p>VM Lubuntu no VirtualBox com MySQL. Rodar o script das tabelas e o dos usuários.</p><code>tabelas_smartcoleta.sql<br>usuarios_banco.sql</code></div>
+    <div class="card reveal d3"><span class="num-badge">3</span><h3>API dat-acqu-ino</h3><p>Lê o Arduino e grava as leituras no MySQL com as credenciais configuradas.</p><code>npm i<br>npm start · porta 3300</code></div>
+    <div class="card reveal d4"><span class="num-badge">4</span><h3>Site web-data-viz</h3><p>Configura o .env e o ambiente; o gestor se cadastra com o código da prefeitura.</p><code>.env · app.js<br>npm start</code></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     32 · GMUD: O QUE TODA MUDANÇA PASSA ANTES DE ENTRAR
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-gmud" data-title="GMUD">
+  <style>
+    .s-gmud .grid { position:absolute; left:110px; right:110px; top:400px; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+    .s-gmud .card { background:#fff; height:330px; display:flex; flex-direction:column; gap:18px; }
+    .s-gmud .card h3 { font-size:34px; }
+    .s-gmud .card p { margin:0; font-size:25px; }
+    .s-gmud .band { position:absolute; left:110px; right:110px; top:780px; padding:30px 40px; border-radius:20px; background:var(--g-deep);
+      display:flex; align-items:center; gap:26px; color:#fff; font:700 34px/1.3 var(--font-body); }
+    .s-gmud .band b { font:800 22px var(--font-body); letter-spacing:.14em; color:var(--lime); flex:none; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>GMUD · gestão de mudança</div>
+    <h2 class="reveal d1">Nenhuma mudança entra <span class="g">sem controle</span>.</h2>
+    <p class="lead reveal d2">Toda atualização do sistema passa por um documento de mudança antes de chegar à prefeitura.</p>
+  </div>
+  <div class="grid">
+    <div class="card reveal d2"><span class="num-badge">1</span><h3>Risco e impacto</h3><p>Antes de mexer, sabemos o que pode dar errado e quem é afetado.</p></div>
+    <div class="card reveal d3"><span class="num-badge">2</span><h3>Testes e aprovação</h3><p>Casos de teste e parecer do comitê antes de implantar.</p></div>
+    <div class="card reveal d4"><span class="num-badge">3</span><h3>Janela planejada</h3><p>A implantação tem data, horário e responsável definidos.</p></div>
+    <div class="card reveal d5"><span class="num-badge">4</span><h3>Plano de volta</h3><p>Se algo falhar, voltamos à versão anterior sem perder dados.</p></div>
+  </div>
+  <div class="band reveal d6"><b>PARA A PREFEITURA</b>O sistema evolui sem parar a coleta.</div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     33 · GMUD: FLUXO DA MUDANÇA
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-gflow" data-title="Fluxo da mudança">
+  <style>
+    .s-gflow .steps { position:absolute; left:110px; right:110px; top:380px; display:grid; grid-template-columns:repeat(6,1fr); gap:18px; }
+    .s-gflow .st { background:#fff; border:1.5px solid var(--tint-line); border-radius:18px; padding:30px 22px; text-align:center; height:200px; display:flex; flex-direction:column; justify-content:center; }
+    .s-gflow .st b { font:800 32px var(--font-display); color:var(--g-deep); letter-spacing:-.02em; }
+    .s-gflow .st small { font:500 21px var(--font-body); color:var(--mut); margin-top:10px; }
+    .s-gflow .st.on { background:var(--g); border-color:var(--g); }
+    .s-gflow .st.on b, .s-gflow .st.on small { color:#fff; }
+    .s-gflow .line { position:absolute; left:110px; right:110px; top:478px; height:4px; background:var(--tint-line); }
+    .s-gflow .bottom { position:absolute; left:110px; right:110px; top:660px; display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+    .s-gflow .bottom .card { background:#fff; }
+    .s-gflow .bottom b.t { font:800 21px var(--font-body); letter-spacing:.14em; color:var(--g); }
+    .s-gflow .bottom p { font-size:30px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>GMUD · fluxo da mudança</div>
+    <h2 class="reveal d1">Seis etapas e <span class="g">um plano de volta</span>.</h2>
+  </div>
+  <div class="line"></div>
+  <div class="steps">
+    <div class="st reveal d1"><b>Solicitação</b><small>18/11/2026</small></div>
+    <div class="st reveal d2"><b>Avaliação</b><small>riscos e impactos</small></div>
+    <div class="st reveal d3"><b>Dev e testes</b><small>7 casos de teste</small></div>
+    <div class="st reveal d4"><b>Comitê</b><small>5 pareceres</small></div>
+    <div class="st on reveal d5"><b>Implantação</b><small>janela de 12 h</small></div>
+    <div class="st reveal d6"><b>Revisão</b><small>lições aprendidas</small></div>
+  </div>
+  <div class="bottom">
+    <div class="card reveal d6"><b class="t">ROLLBACK · 6 H</b><p>Volta à versão anterior e reinicia o site. Sem perda de dados: o banco não é alterado.</p></div>
+    <div class="card reveal d7"><b class="t">SUCESSO QUANDO</b><p>Painel igual ao banco, alertas corretos, atualização a cada 15 min e nenhum rollback.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     34 · CENTRAL DE SUPORTE E DE CHAMADOS
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-help" data-title="Central de suporte">
+  <style>
+    .s-help .b1 { position:absolute; left:110px; top:340px; width:840px; }
+    .s-help .b2 { position:absolute; right:110px; top:430px; width:840px; }
+    .s-help .cap { margin-top:18px; font:700 24px var(--font-body); color:var(--g-deep); }
+    .s-help .go { position:absolute; right:110px; top:150px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Suporte ao cliente</div>
+    <h2 class="reveal d1">Um só lugar para <span class="g">pedir ajuda</span>.</h2>
+  </div>
+  <a class="btn jira go reveal d2" href="https://smartcoleta-sptech.atlassian.net/servicedesk/customer/" target="_blank" rel="noopener"><img src="assets/ic-jira.png" alt="">Abrir a central no Jira<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <div class="b1 reveal left d2"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Central de suporte</span></div><img src="assets/tela-suporte.jpg" alt="Central de suporte"></div><div class="cap">Central de suporte: base de ajuda e canais</div></div>
+  <div class="b2 reveal right d3"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Central de chamados</span></div><img src="assets/tela-chamados.jpg" alt="Central de chamados"></div><div class="cap">Central de chamados: todo contato vira chamado com número</div></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     35 · NÍVEIS DE ATENDIMENTO E SLA
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-levels" data-title="N1, N2 e N3">
+  <style>
+    .s-levels .lv { position:absolute; left:110px; top:350px; width:1080px; display:flex; flex-direction:column; gap:20px; }
+    .s-levels .row { display:flex; gap:26px; align-items:center; background:#fff; border:1.5px solid var(--tint-line); border-radius:18px; padding:26px 32px; }
+    .s-levels .tag { flex:none; width:110px; height:110px; border-radius:22px; display:flex; align-items:center; justify-content:center; font:900 44px var(--font-display); color:#fff; }
+    .s-levels .row h3 { font-size:34px; font-weight:800; }
+    .s-levels .row p { font-size:24px; line-height:1.35; color:var(--ink-2); margin-top:6px; }
+    .s-levels .sla { position:absolute; right:110px; top:350px; width:500px; }
+    .s-levels table { width:100%; border-collapse:collapse; margin-top:14px; }
+    .s-levels td { padding:13px 4px; border-top:1px solid var(--tint-line); font:500 24px var(--font-body); }
+    .s-levels td:last-child { text-align:right; font-weight:800; font-family:var(--font-display); font-size:28px; }
+    .s-levels .p { display:inline-block; width:58px; padding:4px 0; text-align:center; border-radius:8px; color:#fff; font:800 20px var(--font-display); margin-right:12px; }
+    .s-levels .rule { margin-top:20px; font:500 21px/1.4 var(--font-body); color:var(--ink-2); padding:18px 20px; border-radius:14px; background:#FFF6DD; border:1.5px solid #F2DC9A; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Central de serviço</div>
+    <h2 class="reveal d1">Três níveis, <span class="g">um dono</span> do chamado.</h2>
+  </div>
+  <div class="lv">
+    <div class="row reveal d2"><div class="tag" style="background:var(--g)">N1</div><div><h3>Central de Serviços</h3><p>Registra, classifica e prioriza. Resolve pela base de conhecimento e acompanha até o fim.</p></div></div>
+    <div class="row reveal d3"><div class="tag" style="background:#2F8F86">N2</div><div><h3>Suporte técnico</h3><p>Infraestrutura (VM, MySQL, APIs) e campo (sensor, Arduino, bateria).</p></div></div>
+    <div class="row reveal d4"><div class="tag" style="background:var(--g-deep)">N3</div><div><h3>Especialistas</h3><p>Desenvolvedores, DBA e fornecedores. Corrigem e implantam por GMUD.</p></div></div>
+  </div>
+  <div class="sla card white reveal right d3">
+    <h3>SLA de resolução</h3>
+    <table>
+      <tr><td><span class="p" style="background:var(--crit)">P1</span>Crítica</td><td>1 h</td></tr>
+      <tr><td><span class="p" style="background:#E8772E">P2</span>Alta</td><td>4 h</td></tr>
+      <tr><td><span class="p" style="background:var(--warn)">P3</span>Média</td><td>24 h</td></tr>
+      <tr><td><span class="p" style="background:#2F8F86">P4</span>Baixa</td><td>48 h</td></tr>
+    </table>
+    <div class="rule"><b>Regra SmartColeta:</b> compartimento orgânico ou já crítico sobe a urgência em um nível.</div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     36 · FLUXO 1: INCIDENTES (fluxograma completo da documentação)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-flow" data-title="Fluxo de incidentes">
+  <style>
+    .s-flow .pad { padding-top:66px; }
+    .s-flow h2 { font-size:58px; }
+    /* Fluxograma completo da documentação (Task 08). */
+    .s-flow .orig { position:absolute; left:110px; top:236px; width:1700px; height:730px; border-radius:18px; overflow:hidden; border:1.5px solid var(--tint-line); background:#fff;
+      display:flex; align-items:center; justify-content:center; }
+    .s-flow .orig img { width:100%; height:100%; object-fit:contain; }
+    .s-flow .state { position:absolute; right:110px; top:58px; }
+    .s-flow .jira-tag { display:flex; align-items:center; gap:12px; padding:10px 20px 10px 12px;
+      border-radius:100px; background:#EEF4FF; border:1.5px solid #BFD3F5; font:700 21px var(--font-body); color:#1D4F9E; }
+    .s-flow .jira-tag img { width:30px; height:30px; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fluxo 1 · Gerenciamento de incidentes</div>
+    <h2 class="reveal d1">Objetivo: <span class="g">devolver o serviço</span> o mais rápido possível.</h2>
+  </div>
+  <div class="state reveal d1"><div class="jira-tag"><img src="assets/ic-jira.png" alt="">Chamado registrado no Jira</div></div>
+  <div class="orig reveal zoom d2"><img src="assets/fluxo-incidentes-original.jpg" alt="Fluxograma original de gerenciamento de incidentes"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     37 · FLUXO 2: PROBLEMAS (fluxograma completo da documentação)
+     ===================================================== -->
+<section data-stage="O" class="slide bg-white s-flow" data-title="Fluxo de problemas">
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fluxo 2 · Gerenciamento de problemas</div>
+    <h2 class="reveal d1">Objetivo: achar a <span class="g">causa raiz</span> para não voltar.</h2>
+  </div>
+  <div class="state reveal d1"><div class="jira-tag"><img src="assets/ic-jira.png" alt="">Problema vinculado no Jira</div></div>
+  <div class="orig reveal zoom d2"><img src="assets/fluxo-problemas-original.jpg" alt="Fluxograma original de gerenciamento de problemas"></div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     38 · SUPORTE AO USUÁRIO EM 6 PASSOS
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-steps" data-title="Suporte ao usuário">
+  <style>
+    .s-steps .grid { position:absolute; left:110px; right:110px; top:360px; display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+    .s-steps .card { background:#fff; height:270px; display:flex; flex-direction:column; gap:18px; }
+    .s-steps .card h3 { font-size:32px; }
+    .s-steps .card p { margin:0; font-size:23px; }
+    .s-steps .card.last { background:var(--g); border-color:var(--g); }
+    .s-steps .card.last h3, .s-steps .card.last p { color:#fff; }
+    .s-steps .card.last .num-badge { background:#fff; color:var(--g); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Suporte ao usuário</div>
+    <h2 class="reveal d1">Do chamado aberto ao <span class="g">chamado encerrado</span>.</h2>
+  </div>
+  <div class="grid">
+    <div class="card reveal d1"><span class="num-badge">1</span><h3>Usuário abre um chamado</h3><p>Pela plataforma, ou o alerta automático abre por ele.</p></div>
+    <div class="card reveal d2"><span class="num-badge">2</span><h3>N1 classifica</h3><p>Prioriza por impacto e urgência.</p></div>
+    <div class="card reveal d3"><span class="num-badge">3</span><h3>N1 escala</h3><p>Em P1 ou P2, vai na hora para o N2, que passa ao N3 se preciso.</p></div>
+    <div class="card reveal d4"><span class="num-badge">4</span><h3>A solução é aplicada</h3><p>N1, N2 ou N3 resolvem e informam o usuário.</p></div>
+    <div class="card reveal d5"><span class="num-badge">5</span><h3>O usuário avalia</h3><p>Pode aprovar ou reprovar a solução.</p></div>
+    <div class="card last reveal d6"><span class="num-badge">6</span><h3>Chamado encerrado</h3><p>Com a aprovação, fecha e a base de conhecimento é atualizada.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     39 · PRÓXIMOS PASSOS
+     ===================================================== -->
+<section data-stage="W" class="slide bg-grid s-next" data-title="Próximos passos">
+  <style>
+    .s-next .grid { position:absolute; left:110px; top:290px; width:1280px; display:grid; grid-template-columns:repeat(2,1fr); gap:22px; }
+    .s-next .card { background:#fff; display:flex; gap:24px; align-items:flex-start; padding:24px 30px; }
+    .s-next .card h3 { font-size:30px; }
+    .s-next .card p { font-size:22px; margin-top:6px; }
+    .s-next .masc { position:absolute; right:60px; bottom:90px; width:460px; }
+    .s-next .ask { position:absolute; left:110px; top:810px; width:1260px; font:800 42px/1.18 var(--font-display); letter-spacing:-.03em; color:var(--ink); }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Próximos passos</div>
+    <h2 class="reveal d1">Para onde a SmartColeta <span class="g">vai</span>.</h2>
+  </div>
+  <div class="grid">
+    <div class="card reveal d1"><span class="num-badge">1</span><div><h3>Alerta ativo</h3><p>Aviso automático para lixeiras em estado crítico.</p></div></div>
+    <div class="card reveal d2"><span class="num-badge">2</span><div><h3>Rotas dinâmicas</h3><p>Rotas otimizadas no mapa, a partir da lista priorizada.</p></div></div>
+    <div class="card reveal d3"><span class="num-badge">3</span><div><h3>Mais sensores</h3><p>Vários por compartimento, para caçambas de formato irregular.</p></div></div>
+    <div class="card reveal d4"><span class="num-badge">4</span><div><h3>Energia própria</h3><p>Painel solar e placa de baixo consumo, sem manutenção por longos períodos.</p></div></div>
+    <div class="card reveal d5"><span class="num-badge">5</span><div><h3>Projeto‑piloto</h3><p>Com um município parceiro, começando por alguns pontos.</p></div></div>
+    <div class="card reveal d6"><span class="num-badge">6</span><div><h3>Perfis de acesso</h3><p>Por função: gestor e encarregado.</p></div></div>
+  </div>
+  <p class="ask reveal d7">Se fizesse sentido começar pequeno, <span class="g">por onde a sua cidade começaria?</span></p>
+  <img class="masc reveal d4" src="assets/mascote-trio.png" alt="Mascotes">
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     40 · OBRIGADO
+     ===================================================== -->
+<section data-stage="W" class="slide bg-green s-end" data-title="Obrigado">
+  <style>
+    .s-end h1 { position:absolute; left:100px; top:250px; font-size:250px; font-weight:900; letter-spacing:-.06em; line-height:.9; color:#fff; }
+    .s-end .sub { position:absolute; left:110px; top:520px; font:500 44px/1.3 var(--font-body); color:#e3f3ea; width:900px; }
+    .s-end .brand { position:absolute; left:110px; top:86px; display:flex; align-items:center; gap:18px; font:800 34px var(--font-display); color:#fff; }
+    .s-end .brand span { width:76px; height:76px; border-radius:18px; background:#fff; display:flex; align-items:center; justify-content:center; }
+    .s-end .brand img { width:58px; }
+    .s-end .names { position:absolute; left:110px; bottom:90px; display:flex; gap:14px; flex-wrap:wrap; width:1000px; }
+    .s-end .names .pill { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3); color:#fff; }
+    .s-end .names .pill i { background:var(--lime); }
+    .s-end .masc { position:absolute; right:80px; bottom:40px; width:820px; }
+  </style>
+  <div class="brand reveal"><span><img src="assets/logo.png" alt=""></span>SmartColeta</div>
+  <h1 class="reveal d1">Obrigado!</h1>
+  <p class="sub reveal d2">Coleta inteligente, cidades mais eficientes.</p>
+  <div class="names reveal d3"><span class="pill"><i></i>Davi</span><span class="pill"><i></i>Fernando</span><span class="pill"><i></i>Marcos</span><span class="pill"><i></i>Paulo</span><span class="pill"><i></i>Viviane</span></div>
+  <img class="masc reveal d2" src="assets/mascote-folha.png" alt="Mascotes SmartColeta">
+</section>
+</main>
+</div>
+<div class="progress" id="progress"></div>
+<script>
+/* ===========================================
+   CONTROLADOR DA APRESENTAÇÃO
+   Setas, espaço, Page Up/Down, Home/End, roda do mouse e toque.
+   O endereço guarda o slide atual (#12), então dá para recarregar sem perder o lugar.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.lastWheel = 0;
+        this.numberPages();
+        this.setupZoomFrames();
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        const fromHash = parseInt(location.hash.replace('#', ''), 10);
+        this.showSlide(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    }
+
+    /* Número da página no rodapé de cada slide */
+    numberPages() {
+        const total = String(this.slides.length).padStart(2, '0');
+        this.slides.forEach((slide, i) => {
+            const pg = slide.querySelector('.foot .pg');
+            if (pg) pg.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
+            /* etapas da conversa (GROW) no centro do rodapé, com a atual em destaque */
+            const foot = slide.querySelector('.foot');
+            if (foot && slide.dataset.stage) {
+                const etapas = [['G', 'Objetivo'], ['R', 'Realidade'], ['O', 'Solução'], ['W', 'Próximo passo']];
+                const box = document.createElement('div');
+                box.className = 'stages';
+                box.innerHTML = etapas.map(([k, nome]) => `<span class="${k === slide.dataset.stage ? 'on' : ''}">${nome}</span>`).join('');
+                foot.insertBefore(box, pg || null);
+            }
+        });
+    }
+
+    /* Zoom no diagrama: calcula, para cada moldura .zf, a posição inicial
+       (imagem inteira) e a final (região de data-region ampliada). */
+    setupZoomFrames() {
+        document.querySelectorAll('.zf').forEach((frame) => {
+            const img = frame.querySelector('img');
+            const W = Number(frame.dataset.w || 1440);
+            const H = Number(frame.dataset.h || 700);
+            const fw = frame.clientWidth || 1090;
+            const fh = frame.clientHeight || 820;
+            const [x0, y0, x1, y1] = frame.dataset.region.split(',').map(Number);
+            img.style.width = W + 'px';
+            img.style.height = H + 'px';
+            const s0 = Math.min(fw / W, fh / H);
+            const t0 = `translate(${(fw - W * s0) / 2}px, ${(fh - H * s0) / 2}px) scale(${s0})`;
+            const S = Math.min(fw / (x1 - x0), fh / (y1 - y0)) * 0.94;
+            let tx = fw / 2 - ((x0 + x1) / 2) * S;
+            let ty = fh / 2 - ((y0 + y1) / 2) * S;
+            tx = W * S > fw ? Math.min(0, Math.max(fw - W * S, tx)) : (fw - W * S) / 2;
+            ty = H * S > fh ? Math.min(0, Math.max(fh - H * S, ty)) : (fh - H * S) / 2;
+            frame.style.setProperty('--t0', t0);
+            frame.style.setProperty('--t1', `translate(${tx}px, ${ty}px) scale(${S})`);
+        });
+        /* Zooms em sequência na mesma imagem (etapas do diagrama): o slide seguinte começa
+           no recorte do anterior e só desliza até o novo, sem afastar para a imagem inteira.
+           A moldura também não "entra" de novo, para parecer um único movimento de câmera. */
+        this.slides.forEach((slide, i) => {
+            const frame = slide.querySelector('.zf');
+            const prev = i > 0 ? this.slides[i - 1].querySelector('.zf') : null;
+            if (!frame || !prev) return;
+            if (prev.querySelector('img').getAttribute('src') !== frame.querySelector('img').getAttribute('src')) return;
+            frame.style.setProperty('--t0', prev.style.getPropertyValue('--t1'));
+            frame.classList.remove('reveal', 'd1');
+        });
+    }
+
+    /* Palco fixo 1920×1080 escalado por inteiro para caber na janela */
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('editing')) return;
+            if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); this.next(); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); this.prev(); }
+            if (e.key === 'Home') this.showSlide(0);
+            if (e.key === 'End') this.showSlide(this.slides.length - 1);
+        });
+    }
+
+    setupWheelNav() {
+        window.addEventListener('wheel', (e) => {
+            if (document.body.classList.contains('editing')) return;
+            const now = Date.now();
+            if (now - this.lastWheel < 700 || Math.abs(e.deltaY) < 30) return;
+            this.lastWheel = now;
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    setupTouchNav() {
+        let sx = 0, sy = 0;
+        window.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', (e) => {
+            if (document.body.classList.contains('editing')) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    /* Slides com data-steps têm passos internos (ex.: fluxograma original → resumo):
+       a seta avança o passo antes de ir para o próximo slide. */
+    setStep(n) {
+        this.step = n;
+        this.slides[this.current].dataset.step = n;
+    }
+    /* Animação em looping: o elemento com data-loop="ms" ganha .run; depois de ms,
+       some suavemente (.saindo), zera sem transição (.reset) e recomeça. */
+    loop(slide) {
+        clearTimeout(this.loopT);
+        document.querySelectorAll('[data-loop]').forEach((el) => el.classList.remove('run', 'saindo'));
+        const el = slide.querySelector('[data-loop]');
+        if (!el) return;
+        const parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const ciclo = () => {
+            el.classList.add('reset');
+            el.classList.remove('run', 'saindo');
+            void el.offsetWidth;
+            el.classList.remove('reset');
+            el.classList.add('run');
+            if (parado) return;
+            this.loopT = setTimeout(() => {
+                el.classList.add('saindo');
+                this.loopT = setTimeout(ciclo, 700);
+            }, Number(el.dataset.loop));
+        };
+        requestAnimationFrame(() => requestAnimationFrame(ciclo));
+    }
+
+    next() {
+        const max = Number(this.slides[this.current].dataset.steps || 0);
+        if (this.step < max) return this.setStep(this.step + 1);
+        this.showSlide(this.current + 1);
+    }
+    prev() {
+        if (this.step > 0) return this.setStep(this.step - 1);
+        this.showSlide(this.current - 1, true);
+    }
+
+    showSlide(index, voltando = false) {
+        this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+        /* entrando pela frente começa no passo 0; voltando, já mostra o último passo */
+        this.setStep(voltando ? Number(this.slides[this.current].dataset.steps || 0) : 0);
+        this.slides.forEach((slide, i) => {
+            const on = i === this.current;
+            slide.classList.toggle('active', on);
+            if (!on) slide.classList.remove('visible');
+            /* vídeo só toca no slide ativo */
+            slide.querySelectorAll('video').forEach((v) => {
+                if (on) { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+            });
+        });
+        /* GIFs marcados com data-restart recomeçam do início ao entrar no slide */
+        this.slides[this.current].querySelectorAll('img[data-restart]').forEach((img) => {
+            const src = img.getAttribute('src').split('?')[0];
+            img.setAttribute('src', `${src}?t=${Date.now()}`);
+        });
+        this.loop(this.slides[this.current]);
+        /* duplo requestAnimationFrame para reiniciar as animações de entrada */
+        const active = this.slides[this.current];
+        requestAnimationFrame(() => requestAnimationFrame(() => active.classList.add('visible')));
+        this.progress.style.width = `${((this.current + 1) / this.slides.length) * 100}%`;
+        history.replaceState(null, '', `#${this.current + 1}`);
+    }
+}
+
+/* ===========================================
+   EDIÇÃO NO NAVEGADOR
+   Tecla E (ou passe o mouse no canto superior esquerdo) liga a edição.
+   O texto editado fica salvo neste navegador; Ctrl+S baixa o HTML com as mudanças.
+   =========================================== */
+class InlineEditor {
+    /* As edições ficam salvas neste navegador, presas ao slide (data-title) e ao texto
+       original de cada elemento. Se o deck mudar (slide novo, ordem nova, texto novo),
+       uma edição antiga só volta se o texto original daquele elemento ainda for o mesmo;
+       caso contrário é ignorada, em vez de cair no lugar errado. */
+    constructor() {
+        this.isActive = false;
+        this.key = 'smartcoleta-edicoes-v2';
+        try { localStorage.removeItem('smartcoleta-final-edicoes'); } catch (e) { /* formato antigo, por posição */ }
+        this.targets = Array.from(document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide small, .slide .pill, .slide .eyebrow'));
+        const porSlide = new Map();
+        this.ids = this.targets.map((el) => {
+            const slide = el.closest('.slide');
+            const titulo = slide.dataset.title || '';
+            const n = porSlide.get(slide) || 0;
+            porSlide.set(slide, n + 1);
+            return `${titulo}#${n}`;
+        });
+        this.originais = this.targets.map((el) => el.innerHTML);
+        this.restore();
+    }
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        document.getElementById('editToggle').textContent = this.isActive ? 'Sair da edição (E)' : 'Editar (E)';
+        this.targets.forEach((el) => {
+            if (this.isActive) el.setAttribute('contenteditable', 'true'); else el.removeAttribute('contenteditable');
+        });
+        if (!this.isActive) this.save();
+    }
+    save() {
+        /* guarda só o que mudou, junto com o texto original para conferir depois */
+        const data = {};
+        this.targets.forEach((el, i) => {
+            if (el.innerHTML !== this.originais[i]) data[this.ids[i]] = { de: this.originais[i], para: el.innerHTML };
+        });
+        try {
+            if (Object.keys(data).length) localStorage.setItem(this.key, JSON.stringify(data));
+            else localStorage.removeItem(this.key);
+        } catch (e) { /* armazenamento indisponível */ }
+    }
+    restore() {
+        let data = null;
+        try { data = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch (e) { data = null; }
+        if (!data) return;
+        this.targets.forEach((el, i) => {
+            const ed = data[this.ids[i]];
+            if (ed && ed.de === this.originais[i]) el.innerHTML = ed.para;
+        });
+    }
+    download() {
+        this.save();
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+        clone.querySelector('body').classList.remove('editing');
+        clone.querySelectorAll('.slide').forEach((s) => s.classList.remove('active', 'visible'));
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = 'SmartColeta_Apresentacao_Final.html';
+        a.click();
+    }
+}
+
+const deck = new SlidePresentation();
+const editor = new InlineEditor();
+
+/* Botão de edição: aparece ao passar o mouse no canto (com 400 ms de folga) */
+const hotzone = document.querySelector('.edit-hotzone');
+const editToggle = document.getElementById('editToggle');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) editor.toggleEditMode();
+    /* T: liga/pausa o cronômetro · Shift+T: zera e esconde */
+    if ((e.key === 't' || e.key === 'T') && !document.body.classList.contains('editing') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.shiftKey ? timer.reset() : timer.toggle();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); editor.download(); }
+});
+
+/* ===========================================
+   CRONÔMETRO
+   T liga e pausa · Shift+T zera e esconde.
+   Fica amarelo aos 10 min e vermelho aos 12 min (tempo do roteiro).
+   =========================================== */
+const timer = {
+    el: null, startedAt: 0, elapsed: 0, running: false, tick: null,
+    META: 12 * 60, AVISO: 10 * 60,
+    init() {
+        this.el = document.createElement('div');
+        this.el.className = 'timer';
+        this.el.setAttribute('aria-live', 'off');
+        this.el.innerHTML = '<i></i><span>00:00</span><small>/ 12:00</small>';
+        document.body.appendChild(this.el);
+    },
+    seconds() { return Math.floor((this.elapsed + (this.running ? Date.now() - this.startedAt : 0)) / 1000); },
+    render() {
+        const t = this.seconds();
+        const mm = String(Math.floor(t / 60)).padStart(2, '0'), ss = String(t % 60).padStart(2, '0');
+        this.el.querySelector('span').textContent = `${mm}:${ss}`;
+        this.el.classList.toggle('warn', t >= this.AVISO && t < this.META);
+        this.el.classList.toggle('over', t >= this.META);
+    },
+    toggle() {
+        this.el.classList.add('show');
+        if (this.running) {
+            this.elapsed += Date.now() - this.startedAt; this.running = false; clearInterval(this.tick);
+        } else {
+            this.startedAt = Date.now(); this.running = true;
+            this.tick = setInterval(() => this.render(), 250);
+        }
+        this.el.classList.toggle('running', this.running);
+        this.el.classList.toggle('paused', !this.running);
+        this.render();
+    },
+    reset() {
+        clearInterval(this.tick); this.running = false; this.elapsed = 0;
+        this.el.classList.remove('show', 'running', 'paused', 'warn', 'over');
+        this.render();
+    },
+};
+timer.init();
+
+</script>
+</body>
+</html>

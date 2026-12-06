@@ -20,7 +20,9 @@ function autenticar(req, res) {
         usuarioModel
           .autenticar(email, senha)
           .then(function (resultadoAutenticar) {
-            console.log(`\nResultados encontrados: ${resultadoAutenticar.length}`);
+            console.log(
+              `\nResultados encontrados: ${resultadoAutenticar.length}`,
+            );
             console.log(`Resultados: ${JSON.stringify(resultadoAutenticar)}`); // transforma JSON em String
 
             if (resultadoAutenticar.length == 1) {
@@ -36,7 +38,9 @@ function autenticar(req, res) {
             } else if (resultadoAutenticar.length == 0) {
               res.status(403).send("Email e/ou senha inválido(s)");
             } else {
-              res.status(403).send("Mais de um usuário com o mesmo login e senha!");
+              res
+                .status(403)
+                .send("Mais de um usuário com o mesmo login e senha!");
             }
           })
           .catch(function (erro) {
@@ -66,18 +70,24 @@ function senhaForte(senha) {
   for (var i = 0; i < senha.length; i++) {
     var letra = senha[i];
 
-    if (letra >= 'A' && letra <= 'Z') {
+    if (letra >= "A" && letra <= "Z") {
       temMaiuscula = true;
-    } else if (letra >= 'a' && letra <= 'z') {
+    } else if (letra >= "a" && letra <= "z") {
       temMinuscula = true;
-    } else if (letra >= '0' && letra <= '9') {
+    } else if (letra >= "0" && letra <= "9") {
       temNumero = true;
     } else if (especiais.includes(letra)) {
       temEspecial = true;
     }
   }
 
-  return senha.length >= 8 && temMaiuscula && temMinuscula && temNumero && temEspecial;
+  return (
+    senha.length >= 8 &&
+    temMaiuscula &&
+    temMinuscula &&
+    temNumero &&
+    temEspecial
+  );
 }
 
 function cadastrar(req, res) {
@@ -95,25 +105,78 @@ function cadastrar(req, res) {
   } else if (codigoAcesso == undefined || codigoAcesso == "") {
     res.status(400).send("Informe o código de acesso da sua prefeitura.");
   } else if (!senhaForte(senha)) {
-    res.status(400).send("A senha deve ter no mínimo 8 caracteres, com letras maiúsculas e minúsculas, números e caracteres especiais.");
+    res
+      .status(400)
+      .send(
+        "A senha deve ter no mínimo 8 caracteres, com letras maiúsculas e minúsculas, números e caracteres especiais.",
+      );
   } else {
+    var falhou = false; // true quando uma validação já respondeu ao cliente
+
+    // 1) o código de acesso precisa existir na tabela prefeitura
     usuarioModel
-      .cadastrar(nome, email, senha, codigoAcesso)
+      .buscarPrefeituraPorCodigo(codigoAcesso)
+      .then(function (prefeituras) {
+        if (prefeituras.length == 0) {
+          falhou = true;
+          res
+            .status(400)
+            .send(
+              "Código de acesso inválido. Confira o código enviado pela sua prefeitura.",
+            );
+          return;
+        }
+
+        // 2) o e-mail precisa estar pré-autorizado (existir na tabela usuario)
+        return usuarioModel
+          .buscarUsuarioPreAutorizado(email)
+          .then(function (usuarios) {
+            if (usuarios.length == 0) {
+              falhou = true;
+              res
+                .status(403)
+                .send(
+                  "E-mail não autorizado. Peça à sua prefeitura para cadastrar seu e-mail.",
+                );
+              return;
+            }
+
+            // o código precisa ser da mesma prefeitura do e-mail (fkPrefeitura)
+            if (usuarios[0].fkPrefeitura != prefeituras[0].idPrefeitura) {
+              falhou = true;
+              res
+                .status(400)
+                .send(
+                  "Código de acesso inválido. Confira o código enviado pela sua prefeitura.",
+                );
+              return;
+            }
+
+            if (usuarios[0].senha != null) {
+              falhou = true;
+              res
+                .status(409)
+                .send("Este e-mail já foi cadastrado. Faça login.");
+              return;
+            }
+
+            // 3) validado: completa o cadastro com nome e senha
+            return usuarioModel.cadastrar(usuarios[0].idUsuario, nome, senha);
+          });
+      })
       .then(function (resultado) {
-        // affectedRows = quantas linhas o INSERT gravou; 0 = código de acesso não existe
+        if (falhou) {
+          return;
+        }
+        // affectedRows = 0: o cadastro foi concluído por outra requisição no meio do caminho
         if (resultado.affectedRows == 0) {
-          res.status(400).send("Código de acesso inválido. Confira o código enviado pela sua prefeitura.");
+          res.status(409).send("Este e-mail já foi cadastrado. Faça login.");
         } else {
           res.json(resultado);
         }
       })
       .catch(function (erro) {
         console.log(erro);
-        // o e-mail é UNIQUE na tabela usuario
-        if (erro.code == "ER_DUP_ENTRY") {
-          res.status(409).send("Este e-mail já está cadastrado.");
-          return;
-        }
         console.log(
           "\nHouve um erro ao realizar o cadastro! Erro: ",
           erro.sqlMessage,
