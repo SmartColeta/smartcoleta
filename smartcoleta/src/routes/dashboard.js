@@ -19,4 +19,8 @@ router.get("/leituras/:idPonto/:data", function (req, res) {
     dashboardController.leiturasDoDia(req, res);
 });
 
+router.get("/tempo-real/:idCompartimento", function (req, res) {
+    dashboardController.tempoReal(req, res);
+});
+
 module.exports = router;

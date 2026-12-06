@@ -137,11 +137,37 @@ function leiturasDoDia(idPonto, data){
     return database.executar(instrucaoSql, [idPonto, data, data]);
 }
 
+// TEMPO REAL: as últimas 30 leituras do sensor de um compartimento, a mais nova primeiro.
+// O "ORDER BY fkSensor, dataHora" segue a chave primária da leitura (usa o índice).
+function tempoReal(idCompartimento){
+    var instrucaoSql = `SELECT l.dataHora,
+               TIMESTAMPDIFF(SECOND, l.dataHora, NOW()) AS segundosDesdeLeitura,
+               c.idCompartimento, t.nome AS tipoResiduo, t.prioridade, s.numeroSensor,
+               pa.limiteAtencao, pa.limiteCritico, l.distanciaCm,
+               CASE WHEN l.distanciaCm >= c.alturaCm THEN 0
+                    WHEN l.distanciaCm <= 0 THEN 100
+                    ELSE ROUND((1 - l.distanciaCm / c.alturaCm) * 100, 2) END AS nivelPct,
+               CASE WHEN (1 - l.distanciaCm / c.alturaCm) * 100 >= pa.limiteCritico THEN 'Critico'
+                    WHEN (1 - l.distanciaCm / c.alturaCm) * 100 >= pa.limiteAtencao THEN 'Atencao'
+                    ELSE 'Normal' END AS situacao
+        FROM compartimento c
+        JOIN tipo_residuo t    ON t.idTipoResiduo = c.fkTipoResiduo
+        JOIN parametrizacao pa ON pa.idParametrizacao = c.fkParametrizacao
+        JOIN sensor s          ON s.fkCompartimento = c.idCompartimento
+        JOIN leitura l         ON l.fkSensor = s.idSensor
+        WHERE c.idCompartimento = ?
+        ORDER BY l.fkSensor DESC, l.dataHora DESC
+        LIMIT 30;
+    `;
+    return database.executar(instrucaoSql, [idCompartimento]);
+}
+
 module.exports = {
     estado,
     resumo,
     bairros,
     ultimaColeta,
     historico,
-    leiturasDoDia
+    leiturasDoDia,
+    tempoReal
 }

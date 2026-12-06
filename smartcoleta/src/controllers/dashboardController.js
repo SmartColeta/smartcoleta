@@ -84,9 +84,29 @@ function leiturasDoDia(req, res) {
         });
 }
 
+function tempoReal(req, res) {
+    var idCompartimento = req.params.idCompartimento;
+
+    if (!/^\d+$/.test(idCompartimento)) {
+        res.status(400).send("Compartimento inválido!");
+        return;
+    }
+
+    dashboardModel
+        .tempoReal(idCompartimento)
+        .then(function (resultado) {
+            res.json(resultado);
+        })
+        .catch(function (erro) {
+            console.log("\nHouve um erro ao buscar as leituras em tempo real! Erro: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 module.exports = {
     estado,
     ultimaColeta,
     historico,
-    leiturasDoDia
+    leiturasDoDia,
+    tempoReal
 };
