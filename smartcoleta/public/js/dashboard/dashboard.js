@@ -6,8 +6,6 @@
 // prontos das views (consultas C1, C3a a C3d, C4, C6, C8 e C9 do script
 // src/database/tabelas_smartcoleta.sql). Este arquivo só EXIBE, FILTRA e
 // ORDENA (a tabela pode ser reordenada por coluna).
-//
-// Hoje os dados vêm de dados-exemplo.js, que imita as mesmas consultas.
 // ==================================================================
 
 
@@ -87,10 +85,6 @@ let tempoReal = { timer: null, buscando: false };
 // ==================================================================
 // DADOS
 // Cada função devolve as linhas no MESMO formato das consultas do script.
-// Hoje as linhas vêm de obterExemplo() (dados-exemplo.js). Para ligar ao
-// banco, troque o corpo por um fetch() na rota da API, por exemplo:
-//   fetch(`/dashboard/estado/${idPrefeitura}`).then(r => r.json())
-// O resto da página não muda.
 // ==================================================================
 // visão geral: C1 (estado de cada compartimento), C8 (resumo) e C9 (bairros)
 async function carregarDados() {
