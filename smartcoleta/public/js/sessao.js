@@ -2,14 +2,18 @@
 function validarSessao() {
     var email = sessionStorage.EMAIL_USUARIO;
     var nome = sessionStorage.NOME_USUARIO;
+    var idPrefeitura = sessionStorage.ID_PREFEITURA;
+
+    if (email == null || nome == null || idPrefeitura == null) {
+        window.location = "../login.html";
+        return false;
+    }
 
     var b_usuario = document.getElementById("b_usuario");
-
-    if (email != null && nome != null) {
+    if (b_usuario) {
         b_usuario.innerHTML = nome;
-    } else {
-        window.location = "../login.html";
     }
+    return true;
 }
 
 function limparSessao() {

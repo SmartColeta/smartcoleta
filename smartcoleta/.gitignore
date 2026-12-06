@@ -6,3 +6,4 @@ package-lock.json
 
 # credenciais reais do banco (modelo em .env.example)
 .env
+.env.dev
