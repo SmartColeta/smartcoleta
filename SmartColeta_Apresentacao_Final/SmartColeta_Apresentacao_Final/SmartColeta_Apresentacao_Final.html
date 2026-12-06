@@ -291,7 +291,7 @@ b, strong { font-weight: 700; }
 
 /* ===========================================
    CRONÔMETRO DA APRESENTAÇÃO (tecla T)
-   Fica fora do palco, no canto superior direito. Meta: 12 minutos.
+   Fica fora do palco, no canto superior direito. Meta: 15 minutos.
    =========================================== */
 .timer { position: fixed; top: 16px; right: 16px; z-index: 10001; display: flex; align-items: center; gap: 10px;
     padding: 8px 16px 8px 12px; border-radius: 100px; background: rgba(13,29,20,.86); color: #fff;
@@ -1689,16 +1689,16 @@ document.addEventListener('keydown', (e) => {
 /* ===========================================
    CRONÔMETRO
    T liga e pausa · Shift+T zera e esconde.
-   Fica amarelo aos 10 min e vermelho aos 12 min (tempo do roteiro).
+   Fica amarelo aos 13 min e vermelho aos 15 min (tempo do roteiro).
    =========================================== */
 const timer = {
     el: null, startedAt: 0, elapsed: 0, running: false, tick: null,
-    META: 12 * 60, AVISO: 10 * 60,
+    META: 15 * 60, AVISO: 13 * 60,
     init() {
         this.el = document.createElement('div');
         this.el.className = 'timer';
         this.el.setAttribute('aria-live', 'off');
-        this.el.innerHTML = '<i></i><span>00:00</span><small>/ 12:00</small>';
+        this.el.innerHTML = '<i></i><span>00:00</span><small>/ 15:00</small>';
         document.body.appendChild(this.el);
     },
     seconds() { return Math.floor((this.elapsed + (this.running ? Date.now() - this.startedAt : 0)) / 1000); },
