@@ -188,16 +188,11 @@ select {
 	white-space: nowrap;
 }
 
-.barra-botao-perfil {
+.barra-botao-sair {
+	font-family: inherit;
 	color: var(--escuro);
 	background-color: transparent;
 	border: 1px solid var(--borda);
-}
-
-.barra-botao-config {
-	color: #fff;
-	background-color: var(--verde);
-	border: 1px solid transparent;
 }
 
 .barra-botao:hover {

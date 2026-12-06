@@ -37,15 +37,12 @@
 					onclick="voltarVisaoGeral(); return false;">Dashboard</a>
 				<a class="barra-link" id="link-bairros" href="#bairros"
 					onclick="abrirBairros(); return false;">Bairros</a>
-				<a class="barra-link" href="http://localhost:3300/">Compartimentos</a>
 				<button class="barra-link barra-link-botao" type="button" onclick="exportarCSV()">Exportar CSV</button>
 				<button class="barra-link barra-link-botao" type="button" onclick="reportarBug()">Reportar bug</button>
 			</nav>
 
 			<div class="barra-lateral-botoes">
-				<button class="barra-botao barra-botao-perfil">Perfil</button>
-				<button class="barra-botao barra-botao-config">Configurações</button>
-				<a class="barra-botao barra-botao-perfil" href="/index.html">Sair</a>
+				<button class="barra-botao barra-botao-sair" type="button" onclick="limparSessao()">Sair</button>
 			</div>
 		</aside>
 
