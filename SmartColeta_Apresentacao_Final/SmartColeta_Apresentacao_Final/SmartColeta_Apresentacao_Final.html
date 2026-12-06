@@ -1063,7 +1063,34 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     27 · SITE INSTITUCIONAL
+     27 · SERVIDOR NA MÁQUINA VIRTUAL
+     ===================================================== -->
+<section data-stage="O" class="slide bg-grid s-vm" data-title="Máquina virtual">
+  <style>
+    .s-vm .row { position:absolute; left:110px; right:110px; top:380px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; }
+    .s-vm .card { background:#fff; height:480px; }
+    .s-vm .card img { height:120px; margin-bottom:30px; }
+    .s-vm .card h3 { font-size:40px; }
+    .s-vm .card p { font-size:25px; }
+    .s-vm .card.mysql { background:var(--g); border-color:var(--g); }
+    .s-vm .card.mysql h3, .s-vm .card.mysql p { color:#fff; }
+    .s-vm .db { width:120px; height:120px; margin-bottom:30px; }
+    .s-vm .db ellipse, .s-vm .db path { fill:none; stroke:#fff; stroke-width:5; }
+  </style>
+  <div class="pad">
+    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Servidor na máquina virtual</div>
+    <h2 class="reveal d1">Banco isolado, <span class="g">ambiente controlado</span>.</h2>
+  </div>
+  <div class="row">
+    <div class="card reveal d2"><img src="assets/ic-virtualbox.png" alt="VirtualBox"><h3>VirtualBox</h3><p>O hypervisor que cria o ambiente isolado para a máquina virtual funcionar.</p></div>
+    <div class="card reveal d3"><img src="assets/ic-lubuntu.png" alt="Lubuntu"><h3>Lubuntu</h3><p>Sistema operacional leve da máquina virtual (guest), onde fica o MySQL.</p></div>
+    <div class="card mysql reveal d4"><svg class="db" viewBox="0 0 60 60"><ellipse cx="30" cy="12" rx="22" ry="8"/><path d="M8 12v36c0 4.4 9.8 8 22 8s22-3.6 22-8V12M8 30c0 4.4 9.8 8 22 8s22-3.6 22-8"/></svg><h3>MySQL</h3><p>Conexão entre a máquina virtual e a máquina física (host), onde rodam as APIs.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
+</section>
+
+<!-- =====================================================
+     28 · SITE INSTITUCIONAL
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-site" data-title="Site institucional">
   <style>
@@ -1090,7 +1117,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     28 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
+     29 · REGRAS DO NEGÓCIO (tipos, prioridade e situação)
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-rules" data-title="Regras do negócio">
   <style>
@@ -1127,7 +1154,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
 </section>
 
 <!-- =====================================================
-     29 · O FISCAL ACOMPANHA DA RUA (dashboard no celular)
+     30 · O FISCAL ACOMPANHA DA RUA (dashboard no celular)
      O celular rola a tela do dashboard sozinho.
      ===================================================== -->
 <section data-stage="O" class="slide bg-grid s-rua" data-title="Fiscal na rua">
@@ -1153,33 +1180,6 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(2,146,93,.5); o
   </div>
   <div class="halo reveal zoom d1"></div>
   <div class="phone reveal d2"><div class="screen"><img src="assets/dash-celular.jpg" alt="Dashboard da SmartColeta no celular"></div></div>
-  <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
-</section>
-
-<!-- =====================================================
-     30 · SERVIDOR NA MÁQUINA VIRTUAL
-     ===================================================== -->
-<section data-stage="O" class="slide bg-grid s-vm" data-title="Máquina virtual">
-  <style>
-    .s-vm .row { position:absolute; left:110px; right:110px; top:380px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; }
-    .s-vm .card { background:#fff; height:480px; }
-    .s-vm .card img { height:120px; margin-bottom:30px; }
-    .s-vm .card h3 { font-size:40px; }
-    .s-vm .card p { font-size:25px; }
-    .s-vm .card.mysql { background:var(--g); border-color:var(--g); }
-    .s-vm .card.mysql h3, .s-vm .card.mysql p { color:#fff; }
-    .s-vm .db { width:120px; height:120px; margin-bottom:30px; }
-    .s-vm .db ellipse, .s-vm .db path { fill:none; stroke:#fff; stroke-width:5; }
-  </style>
-  <div class="pad">
-    <div class="eyebrow reveal"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15l8 8L27 5" fill="none" stroke="#62C540" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 19l5 5L43 4" fill="none" stroke="#02925D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Servidor na máquina virtual</div>
-    <h2 class="reveal d1">Banco isolado, <span class="g">ambiente controlado</span>.</h2>
-  </div>
-  <div class="row">
-    <div class="card reveal d2"><img src="assets/ic-virtualbox.png" alt="VirtualBox"><h3>VirtualBox</h3><p>O hypervisor que cria o ambiente isolado para a máquina virtual funcionar.</p></div>
-    <div class="card reveal d3"><img src="assets/ic-lubuntu.png" alt="Lubuntu"><h3>Lubuntu</h3><p>Sistema operacional leve da máquina virtual (guest), onde fica o MySQL.</p></div>
-    <div class="card mysql reveal d4"><svg class="db" viewBox="0 0 60 60"><ellipse cx="30" cy="12" rx="22" ry="8"/><path d="M8 12v36c0 4.4 9.8 8 22 8s22-3.6 22-8V12M8 30c0 4.4 9.8 8 22 8s22-3.6 22-8"/></svg><h3>MySQL</h3><p>Conexão entre a máquina virtual e a máquina física (host), onde rodam as APIs.</p></div>
-  </div>
   <div class="foot"><div class="brand"><img src="assets/logo.png" alt="">SmartColeta</div><span class="pg"></span></div>
 </section>
 
