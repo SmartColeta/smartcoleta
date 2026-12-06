@@ -28,28 +28,48 @@ app.use(cors());
 app.use("/usuarios", usuarioRouter);
 app.use("/dashboard", dashboardRouter);
 
-var https = require("https");
-var http = require("http");
-var fs = require("fs");
+// BLOCO DE APONTAMENTO PARA O DNS COM CERTIFICADO HTTPS
+// Descomente o bloco abaixo se estiver na máquina servidor com certificado local para o DNS
 
-http.createServer(function (req, res) {
-    res.writeHead(301, { Location: "https://" + req.headers.host + req.url });
-    res.end();
-}).listen(80);
+// var https = require("https");
+// var http = require("http");
+// var fs = require("fs");
 
-https.createServer({
-    key: fs.readFileSync("/home/sptech/Desktop/repositorio/certificados/key.pem"),
-    cert: fs.readFileSync("/home/sptech/Desktop/repositorio/certificados/cert.pem")
-}, app).listen(443, function () {
-console.log(`
-    ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######
-    ##   ##  ##       ##  ##            ## ##     ####      ##      ####             ##  ##     ##         ##
-    ##   ##  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##        ##
-    ## # ##  ####     #####    ######   ##  ##   ######     ##     ######   ######   ##  ##     ##       ##
-    #######  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##      ##
-    ### ###  ##       ##  ##            ## ##    ##  ##     ##     ##  ##             ####      ##     ##
-    ##   ##  ######   #####             ####     ##  ##     ##     ##  ##              ##      ####    ######
-    \n\n\n
+// http.createServer(function (req, res) {
+//     res.writeHead(301, { Location: "https://" + req.headers.host + req.url });
+//     res.end();
+// }).listen(80);
+
+// https.createServer({
+//     key: fs.readFileSync("/home/sptech/Desktop/repositorio/certificados/key.pem"),
+//     cert: fs.readFileSync("/home/sptech/Desktop/repositorio/certificados/cert.pem")
+// }, app).listen(443, function () {
+// console.log(`
+//     ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  
+//     ##   ##  ##       ##  ##            ## ##     ####      ##      ####             ##  ##     ##         ##  
+//     ##   ##  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##        ##   
+//     ## # ##  ####     #####    ######   ##  ##   ######     ##     ######   ######   ##  ##     ##       ##    
+//     #######  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##      ##     
+//     ### ###  ##       ##  ##            ## ##    ##  ##     ##     ##  ##             ####      ##     ##      
+//     ##   ##  ######   #####             ####     ##  ##     ##     ##  ##              ##      ####    ######  
+//     \n\n\n                                                                                                 
+//     Servidor do seu site já está rodando! Acesse o caminho a seguir para visualizar .: http://${HOST_APP}:${PORTA_APP} :. \n\n
+//     Você está rodando sua aplicação em ambiente de .:${process.env.AMBIENTE_PROCESSO}:. \n\n
+//     \tSe .:desenvolvimento:. você está se conectando ao banco local. \n
+//     \tSe .:producao:. você está se conectando ao banco remoto. \n\n
+//     \t\tPara alterar o ambiente, comente ou descomente as linhas 1 ou 2 no arquivo 'app.js'\n\n`);
+// });
+
+app.listen(PORTA_APP, function () {
+    console.log(`
+    ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  
+    ##   ##  ##       ##  ##            ## ##     ####      ##      ####             ##  ##     ##         ##  
+    ##   ##  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##        ##   
+    ## # ##  ####     #####    ######   ##  ##   ######     ##     ######   ######   ##  ##     ##       ##    
+    #######  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##      ##     
+    ### ###  ##       ##  ##            ## ##    ##  ##     ##     ##  ##             ####      ##     ##      
+    ##   ##  ######   #####             ####     ##  ##     ##     ##  ##              ##      ####    ######  
+    \n\n\n                                                                                                 
     Servidor do seu site já está rodando! Acesse o caminho a seguir para visualizar .: http://${HOST_APP}:${PORTA_APP} :. \n\n
     Você está rodando sua aplicação em ambiente de .:${process.env.AMBIENTE_PROCESSO}:. \n\n
     \tSe .:desenvolvimento:. você está se conectando ao banco local. \n
