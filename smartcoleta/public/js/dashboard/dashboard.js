@@ -7,7 +7,8 @@
 // src/database/tabelas_smartcoleta.sql). Este arquivo só EXIBE, FILTRA e
 // ORDENA (a tabela pode ser reordenada por coluna).
 //
-// Hoje os dados vêm de dados-exemplo.js, que imita as mesmas consultas.
+// Os dados vêm das rotas /dashboard da API (src/routes/dashboard.js).
+// dados-exemplo.js imita as mesmas consultas e fica só como referência.
 // ==================================================================
 
 
@@ -87,10 +88,8 @@ let tempoReal = { timer: null, buscando: false }; // card "Sensor em tempo real"
 // ==================================================================
 // DADOS
 // Cada função devolve as linhas no MESMO formato das consultas do script.
-// Hoje as linhas vêm de obterExemplo() (dados-exemplo.js). Para ligar ao
-// banco, troque o corpo por um fetch() na rota da API, por exemplo:
-//   fetch(`/dashboard/estado/${idPrefeitura}`).then(r => r.json())
-// O resto da página não muda.
+// Cada uma faz um fetch() na rota da API correspondente; a prefeitura
+// vem do sessionStorage (gravada no login).
 // ==================================================================
 // visão geral: C1 (estado de cada compartimento), C8 (resumo) e C9 (bairros)
 async function carregarDados() {
