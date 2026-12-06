@@ -1642,3 +1642,11 @@ select {
 	align-self: flex-start;
 	margin-top: 10px;
 }
+
+/* rua e bairro do compartimento (lista de todos os pontos): abre o ponto */
+.consulta-local {
+	align-self: flex-start;
+	font-family: inherit;
+	font-size: 12.5px;
+	text-align: left;
+}

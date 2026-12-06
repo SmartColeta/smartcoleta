@@ -220,7 +220,12 @@
 						<!-- CONSULTA: escolher o ponto de coleta e o compartimento (substitui a tabela) -->
 						<div class="card card-consulta" id="card-consulta">
 							<div class="card-cabecalho">
-								<h2 class="card-titulo">Consultar compartimento</h2>
+								<div>
+									<h2 class="card-titulo">Consultar compartimento</h2>
+									<p class="card-subtitulo"><span id="consulta-qtd"></span> <span
+											id="consulta-palavra" data-um="compartimento"
+											data-varios="compartimentos">compartimentos</span> · mais urgente primeiro</p>
+								</div>
 								<p class="card-subtitulo" id="consulta-bairro" hidden>Bairro: <strong
 										id="consulta-bairro-nome"></strong> · <button type="button" class="link"
 										onclick="limparBairro()">limpar</button></p>
@@ -230,13 +235,14 @@
 									<select class="filtro-bairro" id="select-ponto"
 										onchange="aoEscolherPonto()"></select>
 								</label>
-								<label class="consulta-campo">Compartimento
+								<!-- todos os pontos: filtra pelo tipo de resíduo; um ponto: escolhe o compartimento -->
+								<label class="consulta-campo"><span id="consulta-rotulo-filtro">Tipo de resíduo</span>
 									<select class="filtro-bairro" id="select-compartimento"
-										onchange="renderizarConsultaResultado()" disabled></select>
+										onchange="renderizarConsultaResultado()"></select>
 								</label>
 							</div>
-							<p class="tabela-vazia" id="consulta-vazia">Escolha um ponto de coleta para ver os
-								compartimentos.</p>
+							<p class="tabela-vazia" id="consulta-vazia" hidden>Nenhum compartimento encontrado com
+								esse filtro.</p>
 							<div class="consulta-resultado" id="consulta-resultado"></div>
 							<button class="link consulta-abrir" type="button" id="consulta-abrir" hidden
 								onclick="abrirPontoSelecionado()">Abrir detalhes do ponto &rarr;</button>
@@ -483,6 +489,9 @@
 							class="prioridade-num"></span></span></strong>
 				<span class="sensor-num">sensor <span class="sensor-num-valor"></span></span>
 			</div>
+			<!-- só na lista de todos os pontos: de qual ponto é o compartimento -->
+			<button class="link consulta-local" type="button" hidden><span class="consulta-local-rua"></span> · <span
+					class="consulta-local-bairro"></span> &rarr;</button>
 			<span class="nivel-celula"><span class="barra"
 					data-titulo="Atenção a partir de {atencao}% · crítico a partir de {critico}%"><span
 						class="barra-preenchimento"></span><span class="barra-limite barra-limite-atencao"></span><span

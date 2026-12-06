@@ -605,12 +605,27 @@ window.addEventListener('resize', function () {
 
 // ==================================================================
 // CONSULTA: select de ponto de coleta e select de compartimento
-// (no lugar da antiga tabela "Todos os compartimentos")
+// (no lugar da antiga tabela "Todos os compartimentos").
+// Começa em "Todos os pontos de coleta": a lista mostra todos os
+// compartimentos (do bairro filtrado, se houver) e o segundo select
+// filtra pelo tipo de resíduo. Com um ponto escolhido, o segundo
+// select escolhe um compartimento dele.
 // ==================================================================
+// tipos de resíduo presentes nos compartimentos, na ordem de prioridade
+function tiposDeResiduo() {
+	let tipos = {};
+	for (let i = 0; i < compartimentos.length; i++) {
+		tipos[compartimentos[i].tipo] = compartimentos[i].prioridade;
+	}
+	return Object.keys(tipos)
+		.map(function (nome) { return { nome: nome, prioridade: tipos[nome] }; })
+		.sort(function (a, b) { return a.prioridade - b.prioridade; });
+}
+
 function renderizarConsulta() {
 	let select = document.getElementById('select-ponto');
 	let anterior = select.value;
-	select.replaceChildren(new Option('Escolha um ponto de coleta', ''));
+	select.replaceChildren(new Option('Todos os pontos de coleta', ''));
 	let lista = pontos
 		.filter(function (p) { return filtro.bairro == '' || p.bairro == filtro.bairro; })
 		.sort(function (a, b) { return a.rua.localeCompare(b.rua, 'pt-BR'); });
@@ -629,14 +644,22 @@ function aoEscolherPonto() {
 	let ponto = pontosPorId[document.getElementById('select-ponto').value];
 	let select = document.getElementById('select-compartimento');
 	let anterior = select.value;
-	select.replaceChildren(new Option('Todos os compartimentos do ponto', ''));
 	if (ponto != undefined) {
+		escrever('consulta-rotulo-filtro', 'Compartimento');
+		select.replaceChildren(new Option('Todos os compartimentos do ponto', ''));
 		for (let i = 0; i < ponto.compartimentos.length; i++) {
 			let c = ponto.compartimentos[i];
 			select.add(new Option(`${c.tipo} (P${c.prioridade}) · sensor ${c.numeroSensor}`, c.idCompartimento));
 		}
+	} else {
+		// o valor leva o prefixo "tipo:" para não confundir com o id de um compartimento
+		escrever('consulta-rotulo-filtro', 'Tipo de resíduo');
+		select.replaceChildren(new Option('Todos os tipos', ''));
+		let tipos = tiposDeResiduo();
+		for (let i = 0; i < tipos.length; i++) {
+			select.add(new Option(`${tipos[i].nome} (P${tipos[i].prioridade})`, 'tipo:' + tipos[i].nome));
+		}
 	}
-	select.disabled = ponto == undefined;
 	select.value = anterior;
 	if (select.selectedIndex < 0) select.selectedIndex = 0;
 	renderizarConsultaResultado();
@@ -644,19 +667,38 @@ function aoEscolherPonto() {
 
 function renderizarConsultaResultado() {
 	let ponto = pontosPorId[document.getElementById('select-ponto').value];
-	let idCompartimento = document.getElementById('select-compartimento').value;
+	let valor = document.getElementById('select-compartimento').value;
 	let caixa = document.getElementById('consulta-resultado');
 	caixa.replaceChildren();
-	mostrar(document.getElementById('consulta-vazia'), ponto == undefined);
-	mostrar(document.getElementById('consulta-abrir'), ponto != undefined);
-	if (ponto == undefined) return;
 
-	let itens = ponto.compartimentos
-		.filter(function (c) { return idCompartimento == '' || String(c.idCompartimento) == idCompartimento; })
-		.sort(compararUrgencia);
+	let itens;
+	if (ponto != undefined) {
+		itens = ponto.compartimentos.filter(function (c) {
+			return valor == '' || String(c.idCompartimento) == valor;
+		});
+	} else {
+		itens = compartimentos.filter(function (c) {
+			return (filtro.bairro == '' || c.bairro == filtro.bairro) && (valor == '' || 'tipo:' + c.tipo == valor);
+		});
+	}
+	itens.sort(compararUrgencia);
+
+	mostrar(document.getElementById('consulta-vazia'), itens.length == 0);
+	mostrar(document.getElementById('consulta-abrir'), ponto != undefined);
+	escrever('consulta-qtd', itens.length);
+	aplicarPlural(document.getElementById('consulta-palavra'), itens.length);
+
 	for (let i = 0; i < itens.length; i++) {
 		let c = itens[i];
 		let item = clonar('modelo-consulta');
+		let local = item.querySelector('.consulta-local');
+		mostrar(local, ponto == undefined);
+		if (ponto == undefined) {
+			local.querySelector('.consulta-local-rua').textContent = c.rua;
+			local.querySelector('.consulta-local-bairro').textContent = c.bairro;
+			local.title = 'Abrir o ponto ' + c.rua;
+			local.onclick = function () { abrirPonto(c.idPonto); };
+		}
 		let selo = item.querySelector('.situacao');
 		selo.classList.add('situacao-' + c.situacao);
 		mostrarEstado(selo, c.situacao);
