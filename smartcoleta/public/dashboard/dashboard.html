@@ -336,6 +336,36 @@
 							<ul class="diag-lista" id="diag-lista"></ul>
 						</div>
 
+						<!-- SENSOR EM TEMPO REAL: últimas leituras do compartimento escolhido
+						  (rota /dashboard/tempo-real, atualizada a cada poucos segundos) -->
+						<div class="card tempo-real" id="card-tempo-real">
+							<div class="card-cabecalho">
+								<h2 class="card-titulo">Sensor em tempo real</h2>
+								<span class="ao-vivo" id="tempo-real-ao-vivo" hidden>ao vivo</span>
+							</div>
+							<label class="consulta-campo tempo-real-campo">Compartimento
+								<select class="filtro-bairro" id="tempo-real-compartimento"
+									onchange="aoEscolherCompartimentoTempoReal()"></select>
+							</label>
+							<div class="tempo-real-leitura">
+								<strong class="tempo-real-nivel" id="tempo-real-nivel">—</strong>
+								<span class="situacao" id="tempo-real-situacao"><span data-estado="critico"
+										hidden>Crítico</span><span data-estado="atencao" hidden>Atenção</span><span
+										data-estado="semleitura">Sem leitura</span><span data-estado="normal"
+										hidden>Normal</span></span>
+							</div>
+							<span class="barra tempo-real-barra"
+								data-titulo="Atenção a partir de {atencao}% · crítico a partir de {critico}%"><span
+									class="barra-preenchimento"></span><span
+									class="barra-limite barra-limite-atencao"></span><span
+									class="barra-limite barra-limite-critico"></span></span>
+							<p class="card-subtitulo">Distância <strong id="tempo-real-distancia">—</strong> · sensor
+								<span id="tempo-real-sensor"></span><br><span id="tempo-real-quando"></span></p>
+							<div class="grafico grafico-tempo-real">
+								<canvas id="graficoTempoReal"></canvas>
+							</div>
+						</div>
+
 						<!-- ÚLTIMA COLETA: vem de tabela N:M coleta_compartimento (consulta C4) -->
 						<div class="card coleta">
 							<h2 class="card-titulo">Última coleta</h2>

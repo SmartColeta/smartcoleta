@@ -20,6 +20,9 @@ let NIVEL_MINIMO_BREVE = 50;  // só entra em "Próximas 6 h" o compartimento no
 let MAX_FILA = 5;             // quantos pontos aparecem no card de alerta
 let MAX_NA_ETIQUETA = 3;      // sensores sem leitura listados na etiqueta antes do "+n"
 let DIAS_DE_LEITURAS = 90;    // até quantos dias atrás o card "Leituras do dia" deixa escolher
+let INTERVALO_TEMPO_REAL = 3000;  // ms entre as buscas do card "Sensor em tempo real" (o sensor grava a cada ~2 s)
+let SEGUNDOS_AO_VIVO = 60;        // última leitura mais nova que isso: mostra "ao vivo"
+let MINUTOS_SEM_LEITURA = 30;     // a mesma regra da vw_estado_compartimento para "Sem leitura"
 
 // a view devolve a situação escrita; a página usa uma chave curta
 let SITUACOES = { 'Critico': 'critico', 'Atencao': 'atencao', 'Sem leitura': 'semleitura', 'Normal': 'normal' };
@@ -77,6 +80,8 @@ let pontoAberto = null;     // ponto mostrado na visão do ponto
 let listaAberta = null;     // { chave, botao } do painel "Ver todos" aberto
 let graficoBairros = null;
 let graficoHistorico = null;
+let graficoTempoReal = null;
+let tempoReal = { timer: null, buscando: false }; // card "Sensor em tempo real"
 
 
 // ==================================================================
@@ -114,6 +119,15 @@ async function carregarLeiturasDia(idPonto, data) {
 		return [];
 	}
 	let resposta = await fetch(`/dashboard/leituras/${idPonto}/${data}`);
+	return await resposta.json();
+}
+
+// tempo real: as últimas leituras do sensor de um compartimento (a mais nova primeiro)
+async function carregarTempoReal(idCompartimento) {
+	let resposta = await fetch(`/dashboard/tempo-real/${idCompartimento}`);
+	if (!resposta.ok) {
+		throw new Error('tempo real: ' + resposta.status);
+	}
 	return await resposta.json();
 }
 
@@ -243,6 +257,10 @@ function formatarDia(data) {
 	return doisDigitos(data.getDate()) + '/' + doisDigitos(data.getMonth() + 1);
 }
 
+function formatarHoraSegundos(data) {
+	return formatarHora(data) + ':' + doisDigitos(data.getSeconds());
+}
+
 function formatarDataHora(data) {
 	return formatarDia(data) + ' às ' + formatarHora(data);
 }
@@ -257,6 +275,11 @@ function formatarHaQuanto(minutos) {
 	if (minutos < 60) return `há ${Math.round(minutos)} min`;
 	if (minutos < 48 * 60) return `há ${Math.round(minutos / 60)} h`;
 	return `há ${Math.round(minutos / 1440)} dias`;
+}
+
+function formatarHaSegundos(segundos) {
+	if (segundos < 60) return `há ${Math.max(0, Math.round(segundos))} s`;
+	return formatarHaQuanto(segundos / 60);
 }
 
 function formatarParado(minutos) {
@@ -792,6 +815,7 @@ function marcarMenu(ativo) {
 
 function abrirBairros() {
 	pontoAberto = null;
+	pararTempoReal();
 	fecharLista();
 	document.getElementById('visao-geral').hidden = true;
 	document.getElementById('visao-ponto').hidden = true;
@@ -944,6 +968,7 @@ async function abrirPonto(idPonto) {
 	window.scrollTo(0, 0);
 
 	renderizarDiagnostico(ponto);
+	prepararTempoReal(ponto);
 	renderizarUltimaColeta(dadosPonto.ultimaColeta);
 	renderizarSeletorPeriodo();
 	renderizarHistorico();
@@ -953,6 +978,7 @@ async function abrirPonto(idPonto) {
 
 function voltarVisaoGeral() {
 	pontoAberto = null;
+	pararTempoReal();
 	document.getElementById('visao-ponto').hidden = true;
 	document.getElementById('visao-bairros').hidden = true;
 	document.getElementById('visao-geral').hidden = false;
@@ -1042,6 +1068,158 @@ function renderizarUltimaColeta(linhas) {
 	mostrar(document.getElementById('coleta-nota-tarde'), tarde);
 	mostrar(document.getElementById('coleta-nota-ok'), !tarde);
 }
+
+
+// ---------- SENSOR EM TEMPO REAL (rota /dashboard/tempo-real) ----------
+// Busca as últimas leituras do compartimento escolhido a cada
+// INTERVALO_TEMPO_REAL ms, só enquanto a visão do ponto está aberta e a aba
+// está visível. Uma busca nova só sai depois que a anterior voltou.
+
+// monta o select com os compartimentos do ponto (o mais urgente primeiro) e começa a buscar
+function prepararTempoReal(ponto) {
+	let select = document.getElementById('tempo-real-compartimento');
+	let anterior = select.value;
+	let lista = ponto.compartimentos.slice().sort(compararUrgencia);
+	select.replaceChildren();
+	for (let i = 0; i < lista.length; i++) {
+		let c = lista[i];
+		select.add(new Option(`${c.tipo} (P${c.prioridade}) · sensor ${c.numeroSensor}`, c.idCompartimento));
+	}
+	// se o compartimento escolhido antes não é deste ponto, volta para o primeiro (o mais urgente)
+	select.value = anterior;
+	if (select.selectedIndex < 0) select.selectedIndex = 0;
+	limparTempoReal();
+	iniciarTempoReal();
+}
+
+function iniciarTempoReal() {
+	pararTempoReal();
+	atualizarTempoReal();
+	tempoReal.timer = setInterval(atualizarTempoReal, INTERVALO_TEMPO_REAL);
+}
+
+function pararTempoReal() {
+	if (tempoReal.timer != null) {
+		clearInterval(tempoReal.timer);
+		tempoReal.timer = null;
+	}
+}
+
+function aoEscolherCompartimentoTempoReal() {
+	limparTempoReal();
+	iniciarTempoReal();
+}
+
+async function atualizarTempoReal() {
+	if (pontoAberto == null || document.hidden || tempoReal.buscando) return;
+	let idCompartimento = document.getElementById('tempo-real-compartimento').value;
+	if (idCompartimento == '') return;
+
+	let linhas;
+	tempoReal.buscando = true;
+	try {
+		linhas = await carregarTempoReal(idCompartimento);
+	} catch (erro) {
+		console.log('Erro ao buscar o sensor em tempo real:', erro);
+		return;
+	} finally {
+		tempoReal.buscando = false;
+	}
+
+	// a resposta chegou depois de trocar de compartimento ou de sair do ponto: descarta
+	if (pontoAberto == null || document.getElementById('tempo-real-compartimento').value != idCompartimento) return;
+	renderizarTempoReal(idCompartimento, linhas);
+}
+
+// card vazio enquanto a primeira busca de um compartimento não volta
+function limparTempoReal() {
+	escrever('tempo-real-nivel', '—');
+	escrever('tempo-real-distancia', '—');
+	escrever('tempo-real-sensor', '');
+	escrever('tempo-real-quando', 'Buscando leituras…');
+	mostrar(document.getElementById('tempo-real-ao-vivo'), false);
+	if (graficoTempoReal != null) {
+		graficoTempoReal.data.datasets[0].data = [];
+		graficoTempoReal.update();
+	}
+}
+
+function renderizarTempoReal(idCompartimento, linhas) {
+	let c = pontoAberto.compartimentos.find(function (item) { return String(item.idCompartimento) == idCompartimento; });
+	if (c == undefined) return;
+	let ultima = linhas[0];
+	let segundos = ultima ? Number(ultima.segundosDesdeLeitura) : null;
+	let semLeitura = ultima == undefined || segundos > MINUTOS_SEM_LEITURA * 60;
+	let situacao = semLeitura ? 'semleitura' : SITUACOES[ultima.situacao];
+	let nivel = ultima ? Number(ultima.nivelPct) : null;
+
+	let selo = document.getElementById('tempo-real-situacao');
+	selo.className = 'situacao situacao-' + situacao;
+	mostrarEstado(selo, situacao);
+
+	let numero = document.getElementById('tempo-real-nivel');
+	numero.className = 'tempo-real-nivel nivel-' + situacao;
+	numero.textContent = nivel == null ? '—' : Math.round(nivel) + '%';
+	preencherBarra(document.querySelector('#card-tempo-real .barra'), {
+		limiteAtencao: c.limiteAtencao, limiteCritico: c.limiteCritico, situacao: situacao, nivel: nivel
+	});
+
+	escrever('tempo-real-distancia', ultima ? formatarNumero(Number(ultima.distanciaCm), 1) + ' cm' : '—');
+	escrever('tempo-real-sensor', c.numeroSensor);
+	escrever('tempo-real-quando', ultima
+		? `Última leitura às ${formatarHoraSegundos(lerData(ultima.dataHora))} (${formatarHaSegundos(segundos)})`
+		: 'Nenhuma leitura recebida deste sensor');
+	mostrar(document.getElementById('tempo-real-ao-vivo'), !semLeitura && segundos <= SEGUNDOS_AO_VIVO);
+
+	atualizarGraficoTempoReal(c, linhas);
+}
+
+// linha do nível nas últimas leituras (a mais antiga à esquerda)
+function atualizarGraficoTempoReal(c, linhas) {
+	if (!temGraficos) return;
+	let pontosLinha = linhas.slice().reverse().map(function (l) {
+		return { x: lerData(l.dataHora).getTime(), y: Number(l.nivelPct) };
+	});
+	let cor = TIPOS_RESIDUO[c.tipo] ? TIPOS_RESIDUO[c.tipo].cor : '#00472A';
+
+	if (graficoTempoReal == null) {
+		graficoTempoReal = new Chart(document.getElementById('graficoTempoReal'), {
+			type: 'line',
+			data: { datasets: [{ data: pontosLinha, borderColor: cor, backgroundColor: cor, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 }] },
+			options: {
+				parsing: false,
+				animation: false,
+				interaction: { mode: 'nearest', axis: 'x', intersect: false },
+				plugins: {
+					legend: { display: false },
+					tooltip: {
+						callbacks: {
+							title: function (itens) { return formatarHoraSegundos(new Date(itens[0].parsed.x)); },
+							label: function (item) { return ` ${formatarNumero(item.parsed.y, 1)}%`; }
+						}
+					}
+				},
+				scales: {
+					x: { type: 'linear', ticks: { maxTicksLimit: 4, maxRotation: 0, callback: function (valor) { return formatarHoraSegundos(new Date(valor)); } }, grid: { display: false } },
+					y: { min: 0, max: 100, ticks: { stepSize: 50, callback: function (valor) { return valor + '%'; } }, grid: { color: '#EEF3F0' } }
+				}
+			}
+		});
+	} else {
+		let conjunto = graficoTempoReal.data.datasets[0];
+		conjunto.data = pontosLinha;
+		conjunto.borderColor = cor;
+		conjunto.backgroundColor = cor;
+		graficoTempoReal.update();
+	}
+}
+
+// aba escondida: as buscas param (atualizarTempoReal sai sem buscar); ao voltar, busca na hora
+document.addEventListener('visibilitychange', function () {
+	if (!document.hidden && tempoReal.timer != null) {
+		atualizarTempoReal();
+	}
+});
 
 
 // ---------- HISTÓRICO POR COMPARTIMENTO (consultas C3a a C3d) ----------

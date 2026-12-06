@@ -1321,6 +1321,69 @@ select {
 	border-color: var(--verde);
 }
 
+/* na visão do ponto, a linha de cima tem 3 cards: diagnóstico | tempo real | última coleta */
+#visao-ponto .linha-topo {
+	grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr) minmax(200px, 0.8fr);
+}
+
+/* SENSOR EM TEMPO REAL */
+.tempo-real {
+	gap: 8px;
+}
+
+.tempo-real-campo {
+	flex: none;
+}
+
+.tempo-real-leitura {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.tempo-real-nivel {
+	font-size: clamp(26px, 2.2vw, 34px);
+	font-weight: 800;
+	line-height: 1;
+}
+
+.tempo-real .barra {
+	width: 100%;
+}
+
+.grafico-tempo-real {
+	min-height: 90px;
+	margin-top: 0;
+}
+
+/* etiqueta "ao vivo" com um ponto piscando */
+.ao-vivo {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--verde);
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.ao-vivo::before {
+	content: '';
+	width: 8px;
+	height: 8px;
+	background-color: var(--verde);
+	border-radius: 50%;
+	animation: piscar 1.4s ease-in-out infinite;
+}
+
+@keyframes piscar {
+	50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ao-vivo::before { animation: none; }
+}
+
 /* ÚLTIMA COLETA (tabela N:M) */
 .coleta {
 	gap: 2px;
@@ -1424,9 +1487,15 @@ select {
 	}
 
 	.linha-topo,
+	#visao-ponto .linha-topo,
 	.linha-detalhe-geral,
 	.linha-detalhe-ponto {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.grafico-tempo-real {
+		height: 120px;
+		flex: none;
 	}
 
 	/* os 3 indicadores lado a lado, embaixo do alerta (o duplo mais largo) */
